@@ -47,7 +47,7 @@ BASE = dict(
     head=(0.44, 0.45, 0.50), jaw=(0.36, 0.36, 0.28), nose=0.05, ears=True,
     eye=dict(x=0.165, z=-0.05, w=0.075, h=0.11, hl=True), brow=dict(z=0.12, len=0.14, t=0.022, arch=0.02, tilt=0.0),
     mouth=dict(z=-0.27, w=0.11, t=0.016, smile=0.03), blush=False, lashes=False,
-    hair="short", glasses=False, mustache=False, face="dot",   # 顔の型は E 点目（2026-11-25 ユーザーが選んだ）
+    hair="short", glasses=False, mustache=False, face="yuru",   # 顔の型（2026-11-26 ユーザーが案3 = yuru を選んだ。前は dot）
     sleeve=1.0, top_hem=-0.1, bottom="pants", pants_hem=None, skirt_hem=None, flare=0.25,
     v_neck=None, buttons=0, hood=False, collar=False, cuffs=True, rolled=False,
     colors=dict(skin="#F2C8A6", hair="#2B1D16", top="#E9A23B", inner="#F4F1EA", bottom="#33476E",
@@ -82,7 +82,7 @@ SPECS = {
         mouth=dict(z=-0.29, w=0.10, t=0.015, smile=0.02),
         hair="bald", glasses=True, mustache=True, v_neck=dict(bottom=-0.75, w=0.2), buttons=4, top_hem=-0.2,
         colors=dict(top="#6E7448", inner="#EDEBE4", bottom="#55565C", shoes="#3A2A20", hair="#D9D6D0",
-                    detail="#3B3A2A"),
+                    detail="#3B3A2A", brow="#8A827B"),
     ),
     # 年配の女：カーディガン・ブラウス・スラックス。白髪のおだんご・眼鏡
     "old_woman": dict(
@@ -94,13 +94,14 @@ SPECS = {
         mouth=dict(z=-0.28, w=0.09, t=0.015, smile=0.03), blush=True,
         hair="bun", glasses=True, v_neck=dict(bottom=-0.7, w=0.18), buttons=4, top_hem=-0.12,
         colors=dict(top="#8E5A86", inner="#F3EEE8", bottom="#8B8274", shoes="#4A3A33", hair="#DCD8D4",
-                    detail="#5C3657", glass="#7A5A3A", cheek="#EBA0A0"),
+                    detail="#5C3657", glass="#7A5A3A", cheek="#EBA0A0", brow="#8A827B"),
     ),
 }
 
 
 # 顔の型。目の描き方と、まゆ・口・ほお紅の大きさの倍率（人形ごとの数値にかける）。
-# 見比べ：make_characters.py -- --compare bead,sparkle,googly,lidded,dot --preview DIR
+# 見比べ：make_characters.py -- --out DIR --compare dot,yuru --preview DIR [--closeup]
+# （--closeup で、顔のアップ・斜め・表情を人形ごとに並べた closeup_{型}.png と、全身の body_{型}.png）
 FACES = {
     "bead": dict(label="黒目だけ", eye=(1.0, 1.0), brow_t=1.0, brow_len=1.0, mouth_w=1.0, smile=1.0, mouth_t=1.0, blush=1.0),
     "sparkle": dict(label="キラキラ", eye=(1.3, 1.25), brow_t=0.9, brow_len=1.0, mouth_w=0.9, smile=1.2, mouth_t=1.0,
@@ -110,6 +111,19 @@ FACES = {
     "lidded": dict(label="白目とまぶた", eye=(1.45, 1.2), brow_t=1.2, brow_len=1.1, mouth_w=1.2, smile=1.4, mouth_t=1.15,
                    blush=1.0),
     "dot": dict(label="点目", eye=(0.62, 0.62), brow_t=1.6, brow_len=0.8, mouth_w=1.35, smile=2.2, mouth_t=1.2, blush=1.5),
+    # 2026-11-26 の手直し（D-031 追記）。まゆ・口を顔に貼りついた平たい形（flat）にし、まつげと鼻をやめる。
+    # head_k = 頭の大きさの倍率（首から上を大きくする。kit が身長をそろえるので、体が少し小さくなる）。
+    # eye_dz / eye_dx = 目の位置をずらす（hh）。brow = "line"（弓なりの線）/ "bean"（豆まゆ）。hl = 点目に光。
+    # round = あごの幅を頭の幅のこの倍率まで広げて丸い顔に。ear_k = 耳の大きさの倍率。blush=0 でほお紅なし。
+    "dot2": dict(label="点目・整えた", eye=(0.62, 0.62), brow_t=1.25, brow_len=0.85, mouth_w=1.2, smile=2.0, mouth_t=1.0,
+                 blush=1.5, eyes="dot", flat=True, lashes=False, nose=0.0),
+    "chibi": dict(label="大きい頭・豆まゆ", eyes="dot", eye=(0.78, 0.8), hl=True, brow="bean", brow_t=1.45,
+                  brow_len=0.72, mouth_w=1.0, smile=1.8, mouth_t=1.0, blush=1.6, flat=True, lashes=False, nose=0.0,
+                  head_k=1.22, eye_dz=-0.06, ear_k=0.8),
+    # 2026-11-26 ユーザーが選んだ型（案3）。ほお紅はなし（blush=0、ユーザー）
+    "yuru": dict(label="まるい頭・はなれ目", eyes="dot", eye=(0.55, 0.55), brow_t=0.95, brow_len=0.7, mouth_w=0.8,
+                 smile=1.6, mouth_t=0.9, blush=0.0, flat=True, lashes=False, nose=0.0, head_k=1.38, eye_dz=-0.1,
+                 eye_dx=0.035, round=0.88, ear_k=0.65),
 }
 
 
@@ -130,6 +144,15 @@ def spec_of(name: str, face: str | None = None) -> dict:
     s["mouth"]["smile"] *= f["smile"]
     s["mouth"]["t"] *= f["mouth_t"]
     s["blush_scale"] = f["blush"]
+    s["eye"]["z"] += f.get("eye_dz", 0.0)
+    s["eye"]["x"] += f.get("eye_dx", 0.0)
+    s["nose"] *= f.get("nose", 1.0)
+    s["lashes"] = s["lashes"] and f.get("lashes", True)
+    s["head_k"] = f.get("head_k", 1.0)
+    if f.get("round"):
+        hx, hy, _ = s["head"]
+        jx, jy, jz = s["jaw"]
+        s["jaw"] = (max(jx, hx * f["round"]), max(jy, hy * f["round"]), jz)
     return s
 
 
@@ -301,8 +324,10 @@ class Builder:
     def mat(self, key):
         if key not in self.mats:
             c = self.s["colors"]
-            rough = {"eye": 0.15, "glass": 0.3, "eye_hl": 0.3, "mouth": 0.5, "skin": 0.55, "hair": 0.5}.get(key, 0.7)
-            hexc = {"eye_hl": "#FFFFFF", "eye_white": "#F7F6F2", "brow": c["hair"]}.get(key) or c[key]
+            flat = FACES[self.s["face"]].get("flat")
+            rough = {"eye": 0.15, "glass": 0.3, "eye_hl": 0.3, "mouth": 0.75 if flat else 0.5, "skin": 0.55,
+                     "hair": 0.5, "brow": 0.8 if flat else 0.7}.get(key, 0.7)
+            hexc = {"eye_hl": "#FFFFFF", "eye_white": "#F7F6F2", "brow": c.get("brow") or c["hair"]}.get(key) or c[key]
             self.mats[key] = make_material(key, hexc, rough=rough)
         return self.mats[key]
 
@@ -415,10 +440,12 @@ class Builder:
         m.ell(v(0, 0.03, B + 0.55), [hx * self.hh, hy * self.hh, hz * self.hh])
         jx, jy, jz = s["jaw"]
         m.ell(v(0, -0.03, B + 0.30), [jx * self.hh, jy * self.hh, jz * self.hh])
-        m.ball(v(0, -0.40, B + 0.34), s["nose"] * self.hh)
+        if s["nose"]:
+            m.ball(v(0, -0.40, B + 0.34), s["nose"] * self.hh)
         if s["ears"]:
+            ek = FACES[s["face"]].get("ear_k", 1.0)
             for k in (1, -1):
-                m.ell(v(k * hx * 0.96, 0.06, B + 0.45), [0.05 * self.hh, 0.09 * self.hh, 0.12 * self.hh])
+                m.ell(v(k * hx * 0.96, 0.06, B + 0.45), [x * ek * self.hh for x in (0.05, 0.09, 0.12)])
         o = m.to_mesh(s["name"])
         dec = o.modifiers.new("decimate", "DECIMATE")
         dec.ratio = 0.3
@@ -484,6 +511,8 @@ class Builder:
         s, L, hh = self.s, self.L, self.hh
         fz = L["face_z"]
         e, br, mo = s["eye"], s["brow"], s["mouth"]
+        f = FACES[s["face"]]
+        flat = f.get("flat", False)
         for S, k in (("L", 1), ("R", -1)):
             self.eye(S, k)
             if s["lashes"]:
@@ -496,42 +525,65 @@ class Builder:
                 bm = bmesh.new()
                 sweep(bm, pts, [0.014 * hh, 0.011 * hh, 0.005 * hh], prof=8)
                 self.add(f"lash_{S}", bm, "eye", {"Head": 1.0, f"fx_eye_{S}": 1.0})
-            # まゆ
-            pts = []
-            for t in [i / 6 for i in range(7)]:
-                x = k * (e["x"] - br["len"] * 0.45 + br["len"] * t)
-                z = fz + e["z"] + br["z"] + br["arch"] * math.sin(math.pi * t) + br["tilt"] * (0.5 - t)
-                pl, pn = self.hit_front(x, z)
-                pts.append(pl + pn * br["t"] * 0.35 * hh)
-            bm = bmesh.new()
-            sweep(bm, pts, [br["t"] * hh * f for f in (0.7, 0.95, 1, 1, 0.95, 0.8, 0.5)], prof=8)
-            self.add(f"brow_{S}", bm, "brow", {"Head": 1.0, f"fx_brow_{S}": 1.0})
-            if s["blush"]:
+            # まゆ。flat の型は、顔に貼りついた平たい形（丸い管だと下に影が落ちて、まゆが二重に見える）。
+            # 眼鏡をかけるときは、まゆを眼鏡の縁から離す（縁の上の線と重なって、二重に見える）
+            bz = br["z"]
+            if s["glasses"] and flat:
+                bz = max(bz, max(*self.eye_wh) * 1.45 * 0.82 + 0.03 * 0.82 + 0.04 + br["t"])
+            if flat and f.get("brow") == "bean":
+                pl, pn = self.hit_front(k * (e["x"] - br["len"] * 0.05), fz + e["z"] + bz)
+                R = frame_from_normal(pn) @ Matrix.Rotation(k * br["tilt"] * 2.0, 3, "Y")
+                M = Matrix.Translation(pl + pn * 0.002 * hh) @ R.to_4x4() @ Matrix.Diagonal(
+                    (br["len"] * 0.5 * hh, br["t"] * 0.3 * hh, br["t"] * hh, 1))
+                self.add(f"brow_{S}", sphere_bm(M, 20, 10), "brow", {"Head": 1.0, f"fx_brow_{S}": 1.0})
+            else:
+                pts, nsum = [], Vector()
+                for t in [i / 6 for i in range(7)]:
+                    x = k * (e["x"] - br["len"] * 0.45 + br["len"] * t)
+                    z = fz + e["z"] + bz + br["arch"] * math.sin(math.pi * t) + br["tilt"] * (0.5 - t)
+                    pl, pn = self.hit_front(x, z)
+                    pts.append(pl + pn * (0.002 * hh if flat else br["t"] * 0.35 * hh))
+                    nsum += pn
+                bm = bmesh.new()
+                radii = [br["t"] * hh * f_ for f_ in (0.7, 0.95, 1, 1, 0.95, 0.8, 0.5)]
+                if flat:
+                    sweep(bm, pts, radii, prof=10, up=nsum.normalized(), ell=(1.0, 0.3))
+                else:
+                    sweep(bm, pts, radii, prof=8)
+                self.add(f"brow_{S}", bm, "brow", {"Head": 1.0, f"fx_brow_{S}": 1.0})
+            if f["blush"] <= 0:   # ほお紅なしの型
+                pass
+            elif s["blush"]:
                 pl, pn = self.hit_front(k * (e["x"] + 0.06), fz + e["z"] - 0.13)
                 b = s["blush_scale"]
                 M = Matrix.Translation(pl - pn * 0.004 * hh) @ frame_from_normal(pn).to_4x4() @ Matrix.Diagonal(
                     (0.07 * b * hh, 0.01 * hh, 0.035 * b * hh, 1))
                 self.add(f"cheek_{S}", sphere_bm(M, 16, 8), "cheek", {"Head": 1.0})
-            elif s["face"] == "dot":   # 点目はほお紅でかわいさを足す（男にも）
+            elif f.get("eyes", s["face"]) == "dot":   # 点目はほお紅でかわいさを足す（男にも）
                 pl, pn = self.hit_front(k * (e["x"] + 0.07), fz + e["z"] - 0.12)
                 M = Matrix.Translation(pl - pn * 0.004 * hh) @ frame_from_normal(pn).to_4x4() @ Matrix.Diagonal(
                     (0.075 * hh, 0.01 * hh, 0.035 * hh, 1))
                 self.add(f"cheek_{S}", sphere_bm(M, 16, 8), "cheek", {"Head": 1.0})
         # 口
-        pts = []
+        pts, nsum = [], Vector()
         for t in [i / 8 for i in range(9)]:
             u = t * 2 - 1
             pl, pn = self.hit_front(mo["w"] * u, fz + mo["z"] + mo["smile"] * u * u)
-            pts.append(pl + pn * 0.004 * hh)
+            pts.append(pl + pn * (0.002 if flat else 0.004) * hh)
+            nsum += pn
         bm = bmesh.new()
-        sweep(bm, pts, [mo["t"] * hh * f for f in (0.5, 0.85, 1, 1, 1, 1, 1, 0.85, 0.5)], prof=8, ell=(0.6, 1.0))
+        radii = [mo["t"] * hh * f_ for f_ in (0.5, 0.85, 1, 1, 1, 1, 1, 0.85, 0.5)]
+        if flat:
+            sweep(bm, pts, radii, prof=10, up=nsum.normalized(), ell=(0.6, 0.3))
+        else:
+            sweep(bm, pts, radii, prof=8, ell=(0.6, 1.0))
         self.add("mouth", bm, "mouth", {"Head": 1.0, "fx_mouth": 1.0})
         if s["mustache"]:
             for k in (1, -1):
                 pl, pn = self.hit_front(k * 0.055, fz + mo["z"] + 0.075)
                 R = frame_from_normal(pn) @ Matrix.Rotation(-k * 0.25, 3, "Y")
                 M = Matrix.Translation(pl) @ R.to_4x4() @ Matrix.Diagonal((0.075 * hh, 0.035 * hh, 0.032 * hh, 1))
-                self.add(f"mustache_{S}{k}", sphere_bm(M, 16, 8), "brow", {"Head": 1.0})
+                self.add(f"mustache_{S}{k}", sphere_bm(M, 16, 8), "hair", {"Head": 1.0})
         if s["glasses"]:
             self.glasses()
 
@@ -565,9 +617,13 @@ class Builder:
             sweep(bm, pts, [r * hh * fct for fct in (0.6, 0.9, 1, 1, 1, 1, 1, 0.85, 0.5)], prof=8)
             return self.add(name, bm, mat, g)
 
-        style = s["face"]
+        style = f.get("eyes", s["face"])
         if style in ("bead", "sparkle", "dot"):
             ell(f"eye_{S}", loc - n * 0.012 * hh, (W, 0.03, H), "eye")
+            if style == "dot" and f.get("hl"):
+                M = Matrix.Translation(at(-W * 0.28, 0.017, H * 0.3)) @ R.to_4x4() @ Matrix.Diagonal(
+                    (W * 0.3 * hh, 0.007 * hh, H * 0.28 * hh, 1))   # 光は fx_hl（まばたきで消す）
+                self.add(f"eyehl_{S}", sphere_bm(M, 10, 6), "eye_hl", {"Head": 1.0, f"fx_hl_{S}": 1.0})
             if style == "bead" and e["hl"]:
                 ell(f"eyehl_{S}", at(-W * 0.3, 0.016, H * 0.38), (0.022, 0.008, 0.026), "eye_hl", 10, 6)
             if style == "sparkle":
@@ -815,6 +871,35 @@ class Builder:
         self.parts.append(o)
 
     # まとめ ----------------------------------------------------------------------
+    def scale_head(self):
+        """首から上を head_k 倍にする（体の面・顔や髪の部品・骨）。首のところはなめらかにつなぐ。"""
+        k = self.s["head_k"]
+        if abs(k - 1.0) < 1e-6:
+            return
+        hh, B = self.hh, self.B
+        piv = self.v(0, 0.03, B + 0.1)
+        z0, z1 = (B - 0.15) * hh, (B + 0.1) * hh
+
+        def f(p):
+            t = min(max((p.z - z0) / (z1 - z0), 0.0), 1.0)
+            t = t * t * (3 - 2 * t)
+            return piv + (p - piv) * (1 + (k - 1) * t)
+
+        for o in [self.body_obj] + self.parts:
+            for vt in o.data.vertices:
+                vt.co = f(vt.co)
+            o.data.update()
+        arm = self.arm
+        bpy.ops.object.select_all(action="DESELECT")
+        arm.select_set(True)
+        bpy.context.view_layer.objects.active = arm
+        bpy.ops.object.mode_set(mode="EDIT")
+        for b in arm.data.edit_bones:
+            if b.head.z > z0 or b.tail.z > z0:
+                b.head, b.tail = f(b.head.copy()), f(b.tail.copy())
+        bpy.ops.object.mode_set(mode="OBJECT")
+        arm.select_set(False)
+
     def bind_and_join(self):
         arm, body = self.arm, self.body_obj
         bpy.ops.object.select_all(action="DESELECT")
@@ -835,7 +920,7 @@ class Builder:
 
     def shape_keys(self):
         o = self.body_obj
-        hh = self.hh
+        hh = self.hh * self.s["head_k"]   # 表情はどれも顔の中なので、頭の大きさに合わせる
         groups = {vg.name: vg.index for vg in o.vertex_groups if vg.name.startswith("fx_")}
         members = {g: [] for g in groups}
         inv = {i: g for g, i in groups.items()}
@@ -854,11 +939,15 @@ class Builder:
         def key(name, fn):
             sk = o.shape_key_add(name=name, from_mix=False)
             for g, ids in members.items():
-                c = centroid(g)
-                xs = [V[i].x for i in ids]
+                ge = g.replace("fx_hl", "fx_eye")   # 目の光は、目と同じ中心・幅で動かす
+                c = centroid(ge)
+                xs = [V[i].x for i in members[ge]]
                 w = (max(xs) - min(xs)) / 2 or 1e-6
                 for i in ids:
-                    p = fn(g, V[i].copy(), c, w)
+                    if g != ge and name == "blink":   # まばたきでは光を1点に縮めて消す
+                        sk.data[i].co = centroid(g)
+                        continue
+                    p = fn(ge, V[i].copy(), c, w)
                     if p is not None:
                         sk.data[i].co = p
 
@@ -944,6 +1033,7 @@ class Builder:
         self.face()
         self.hair()
         self.clothes()
+        self.scale_head()
         self.bind_and_join()
         self.shape_keys()
         return self.arm, self.body_obj
@@ -966,8 +1056,9 @@ def export(name: str, out_dir: Path, face: str | None = None, suffix: str = "") 
 
 # ---- 下見の絵 --------------------------------------------------------------------------
 
-def preview(paths: list[Path], out_dir: Path, compare: dict | None = None) -> None:
-    """paths の人形を並べた絵。compare = {顔の型: [glb, …]} なら、顔の型ごとに「ふだん・笑顔」を並べた絵だけを書く。"""
+def preview(paths: list[Path], out_dir: Path, compare: dict | None = None, closeup: bool = False) -> None:
+    """paths の人形を並べた絵。compare = {顔の型: [glb, …]} なら、顔の型ごとに「ふだん・笑顔」を並べた絵だけを書く。
+    closeup なら、型ごとに顔のアップ（正面・斜め・表情）を人形ごとに並べた絵（closeup_{型}.png）を書く。"""
     out_dir.mkdir(parents=True, exist_ok=True)
 
     def scene_base(w, h):
@@ -1001,9 +1092,16 @@ def preview(paths: list[Path], out_dir: Path, compare: dict | None = None) -> No
         before = set(bpy.data.objects)
         bpy.ops.import_scene.gltf(filepath=str(path))
         new = [o for o in bpy.data.objects if o not in before]
+        # kit と同じく身長（SPECS の H）にそろえる（頭を大きくした型は、体が少し小さくなる）
+        name = next((n for n in SPECS if Path(path).stem.startswith(f"own_{n}")), None)
+        bpy.context.view_layer.update()
+        zs = [(o.matrix_world @ Vector(c)).z for o in new if o.type == "MESH" for c in o.bound_box]
+        fit = SPECS[name]["H"] / (max(zs) - min(zs)) if name and zs else 1.0
         for o in new:
             if o.parent is None:
+                o.scale = o.scale * fit
                 o.location.x += x
+                o.rotation_mode = "XYZ"   # 読み込んだ glb は四元数なので、そのままでは rotation_euler が効かない
                 o.rotation_euler.z += rot
             if o.type == "MESH" and o.data.shape_keys:   # 読み込むと形状キーがすべて 1 になるので 0 に戻す
                 for kb in o.data.shape_keys.key_blocks:
@@ -1046,6 +1144,72 @@ def preview(paths: list[Path], out_dir: Path, compare: dict | None = None) -> No
         sc.render.filepath = str(out_dir / fname)
         bpy.ops.render.render(write_still=True)
         print(f"[chars] preview → {sc.render.filepath}")
+
+    def label(text, loc, size=0.07):
+        cu = bpy.data.curves.new("label", "FONT")
+        cu.body = text
+        cu.font = bpy.data.fonts.load(str(REPO / "assets" / "fonts" / "KleeOne-SemiBold.ttf"))
+        cu.size = size
+        cu.align_x = "CENTER"
+        cu.align_y = "CENTER"
+        lab = bpy.data.objects.new("label", cu)
+        col().objects.link(lab)
+        lab.location = loc
+        lab.rotation_euler = (1.5708, 0, 0)
+        lab.data.materials.append(make_material("label", "#222222", rough=0.8))
+
+    if compare and closeup:
+        # 型ごとに1枚：行 = 人形、列 = ふだん（正面）・ふだん（斜め）・笑顔・驚き・悲しい・まばたき。1コマずつ頭に寄って描く
+        cols = [("ふだん", 0.0, None), ("斜め", 0.6, None), ("笑顔", 0.0, {"smile": 1}),
+                ("驚き", 0.0, {"surprise": 1}), ("悲しい", 0.0, {"sad": 1}), ("まばたき", 0.0, {"blink": 1})]
+        import numpy as np
+        for style, files in compare.items():
+            rows = []
+            for r, f in enumerate(files):
+                scene_base(560, 600)
+                span = 0.0
+                for i, (name, rot, keys) in enumerate(cols):
+                    new = load(f, i * 1.2, rot=rot, keys=keys)
+                    arm = next(o for o in new if o.type == "ARMATURE")
+                    bpy.context.view_layer.update()
+                    lower_arms(arm)
+                    hb = arm.data.bones["Head"]
+                    hz = (arm.matrix_world @ ((hb.head_local + hb.tail_local) / 2)).z
+                    span = (arm.matrix_world.to_3x3() @ (hb.tail_local - hb.head_local)).length   # 頭の骨の長さ
+                    for o in new:
+                        if o.parent is None:
+                            o.location.z += 1.5 - hz
+                ortho, cz = span * 1.75, 1.5 + span * 0.12
+                if r == 0:
+                    for i, (name, _, _) in enumerate(cols):
+                        label(name, (i * 1.2, -0.8, cz + ortho * 0.44), size=ortho * 0.05)
+                cells = []
+                for i in range(len(cols)):
+                    camera((i * 1.2, -8, cz), (i * 1.2, 0, cz), ortho=ortho)
+                    cells.append(f"_cell{r}_{i}.png")
+                    shot(cells[-1])
+                imgs = [bpy.data.images.load(str(out_dir / n)) for n in cells]
+                row = np.concatenate([np.array(im.pixels[:], dtype=np.float32).reshape(im.size[1], im.size[0], 4)
+                                      for im in imgs], axis=1)
+                for n in cells:
+                    (out_dir / n).unlink()
+                rows.append(row)
+            a = np.concatenate(rows[::-1], axis=0)   # Blender の画像は下の行から
+            out = bpy.data.images.new("stack", a.shape[1], a.shape[0], alpha=True)
+            out.pixels[:] = a.ravel()
+            out.filepath_raw = str(out_dir / f"closeup_{style}.png")
+            out.file_format = "PNG"
+            out.save()
+            print(f"[chars] preview → {out.filepath_raw}")
+            # 体の釣り合い：4人を腕を下ろして並べる（身長は kit と同じにそろえる）
+            scene_base(1100, 1000)
+            for i, f in enumerate(files):
+                new = load(f, (i - 1.5) * 0.62)
+                bpy.context.view_layer.update()
+                lower_arms(next(o for o in new if o.type == "ARMATURE"))
+            camera((0, -8, 0.95), (0, 0, 0.95), ortho=2.75)
+            shot(f"body_{style}.png")
+        return
 
     if compare:
         for style, files in compare.items():
@@ -1118,6 +1282,7 @@ def main():
     ap.add_argument("--face", default="", help="顔の型（FACES のキー）。SPECS の face より優先")
     ap.add_argument("--compare", default="", help="見比べる顔の型（カンマ区切り）。own_{name}_{型}.glb を --out に書き、"
                                                     "--preview に compare_{型}.png を書く")
+    ap.add_argument("--closeup", action="store_true", help="--compare で、顔のアップと表情を並べた絵（closeup_{型}.png）を書く")
     a = ap.parse_args(argv)
     names = [n for n in a.only.split(",") if n] or list(SPECS)
     out = Path(a.out)
@@ -1125,7 +1290,7 @@ def main():
     if a.compare:
         styles = [x for x in a.compare.split(",") if x]
         files = {st: [export(n, out, st, f"_{st}") for n in names] for st in styles}
-        preview([], Path(a.preview or out), compare=files)
+        preview([], Path(a.preview or out), compare=files, closeup=a.closeup)
         return
     paths = [export(n, out, a.face or None) for n in names]
     if a.preview:
