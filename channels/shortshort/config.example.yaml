@@ -17,10 +17,10 @@ tts:
 engines:
   coeiroink:   {type: coeiroink, url: "http://127.0.0.1:50032"}
   aivisspeech: {type: voicevox,  url: "http://127.0.0.1:10101"}   # VOICEVOX 互換の API
-  voicevox:    {type: voicevox,  url: "http://127.0.0.1:50021"}   # いまは使っていない（D-011）
+  voicevox:    {type: voicevox,  url: "http://127.0.0.1:50021"}   # 四国めたん・九州そら（D-034）
 
 # 使ってよい声。物語 JSON の "voice" にキーを書いて選ぶ。credit は説明文と画面に出す表記（規約どおりに）
-# style_id は各エンジンの話者一覧（COEIROINK: /v1/speakers、AivisSpeech: /speakers）で確認できる
+# style_id は各エンジンの話者一覧（COEIROINK: /v1/speakers、AivisSpeech・VOICEVOX: /speakers）で確認できる
 voices:
   ofutonp:           {engine: coeiroink,   style_id: 2,  credit: "COEIROINK:おふとんP"}        # 男性・のーまるv2
   ofutonp_kanashimi: {engine: coeiroink,   style_id: 9,  credit: "COEIROINK:おふとんP"}        # 男性・かなしみ
@@ -29,6 +29,8 @@ voices:
   tsukuyomi:         {engine: coeiroink,   style_id: 0,  credit: "COEIROINK:つくよみちゃん"}  # 女性・れいせい
   aida:              {engine: aivisspeech, style_id: 1310138976, credit: "AivisSpeech:阿井田 茂"}  # 男性・ノーマル（ACML 1.0、表記は任意）
   aida_calm:         {engine: aivisspeech, style_id: 1310138977, credit: "AivisSpeech:阿井田 茂"}  # 男性・Calm
+  metan:             {engine: voicevox,    style_id: 2,  credit: "VOICEVOX:四国めたん"}       # 女性・ノーマル（商用可・表記必須。D-034）
+  sora:              {engine: voicevox,    style_id: 16, credit: "VOICEVOX:九州そら"}         # 女性・ノーマル（落ち着いた大人の声。商用可・表記必須。D-034）
 
 comfyui:
   url: http://localhost:8188
@@ -55,6 +57,7 @@ subs:
   hook_box_padding: 36      # 文字のまわりの帯の余白（px）
   karaoke: true             # 読んでいるところを左から塗る（voice.wav から1字ごとの時刻を見積もる。D-030）
   karaoke_colour: "#5AC8FA"  # 塗る色（読む前は白）
+  punctuation: false        # 字幕に句読点（、。）を出さない。行末は消し、行の途中は全角スペースにする（D-032）
 
 render:
   width: 1080
@@ -86,9 +89,18 @@ qa:
   subs_side_margin: 40      # 字幕の左右に空ける px
   subs_bottom_ratio: 0.2    # 下20%はアプリの表示と重なるので字幕を置かない
 
+# BGM はユーザーのアルバム「Olio Salmagundi」（D:/work/tunecore/album からコピー。wav は git に入れない。D-033）
 bgm:
-  path: ../../assets/bgm/track01.wav
-  gain_db: -18              # Content ID の検出テストで決める（-14 / -18 / -22）
+  path: ../../assets/bgm/1_Olio_Salmagundi/2_rain_window.wav   # 物語 JSON に "bgm" がないときの曲
+  tracks:                   # 物語 JSON の "bgm" にキーを書いて選ぶ
+    morning_study: ../../assets/bgm/1_Olio_Salmagundi/1_morning_study.wav   # 126秒
+    rain_window:   ../../assets/bgm/1_Olio_Salmagundi/2_rain_window.wav     # 120秒
+    cafe_bossa:    ../../assets/bgm/1_Olio_Salmagundi/3_cafe_bossa.wav      # 116秒
+    pixel_quest:   ../../assets/bgm/1_Olio_Salmagundi/4_pixel_quest.wav     # 122秒
+    quiet_pursuit: ../../assets/bgm/1_Olio_Salmagundi/5_quiet_pursuit.wav   # 115秒
+  gain_db: -18              # below_voice_lu があるときは使わない
+  below_voice_lu: 10        # BGM を声より 10 LU 小さく。Content ID に拾われやすいよう nihongo（12）より少し大きめ（D-033）
+  fade_out_seconds: 1.5     # 動画の終わりで BGM を消していく
   start_seconds: 0          # 曲の頭から使う
 
 # YouTube への予約投稿（python -m ai_shorts upload、D-015）。認証情報は secrets/ に置き、git に入れない

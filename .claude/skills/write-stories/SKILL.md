@@ -22,7 +22,8 @@ description: ai-shorts の朗読用ショートショート（250〜280字）を
    - `id` = ファイル名。日付は作った日、連番は `stories/` の既存（draft・approved・posted・rejected のすべて）と重ならないように。
    - `hook` は 15 字以内（画面では 8 字ずつ折り返す）。
    - `image_prompts` は段落の数だけ。`notes` に背景の検索語の候補（英語の短い語）を書く。
-   - `"voice"` に雰囲気に合う声を `config.yaml` の `voices` から選ぶ（COEIROINK だけ。D-017。男性の語り手なら ofutonp とそのスタイル違い ofutonp_kanashimi / ofutonp_yorokobi、女性なら tsukuyomi。話ごとに散らす。ofutonp_aseri は聞き取りにくいので選ばない）。
+   - `"voice"` に雰囲気に合う声を `config.yaml` の `voices` から選ぶ（男性の語り手なら ofutonp とそのスタイル違い ofutonp_kanashimi / ofutonp_yorokobi、女性なら tsukuyomi・metan（四国めたん）・sora（九州そら、落ち着いた大人の声）。D-017・D-034。話ごとに散らす。ofutonp_aseri は聞き取りにくいので選ばない）。
+   - `"bgm"` に雰囲気に合う曲を `config.yaml` の `bgm.tracks` から選ぶ（morning_study / rain_window / cafe_bossa / pixel_quest / quiet_pursuit。D-033）。書かなければ `bgm.path`。
    - `"approved": false`。
    - **映像を決める**（D-028）：3D に向く話なら `"visual": "3d"`、それ以外は書かない（静止画）。
      - 向く：場所がひとつか2つ、人が3人まで、動きが部品にある（座る・立つ・歩く・手を物にのせる・物を持つ・うなずく／首をかしげる）、小物が箱・瓶・札くらいの形で作れる。

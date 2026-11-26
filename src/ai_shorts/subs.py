@@ -32,6 +32,8 @@ PREFIXES = "おご"
 # 送りがなの後に付いて一語になる漢字（生き物・話し方・置き場）。この前では切らない。
 COMPOUND_TAILS = "物方場"
 PARTICLES = "のがはをにでともへや"
+# ひらがなで始まって漢字で終わる一語。ひらがな → 漢字の切れ目でも切らない（長いため｜息 にしない）
+ONE_WORDS = ("ため息", "ひと息", "ひと言", "ひと口", "ひと晩", "ひと休み", "ひと目", "ひと月")
 # 漢字1字＋この送りがな1字＋漢字は、複合語として切らない（売れ残り・見上げた・思い出・吸い上げ）。
 CONTINUATIVE = "いきしちひびみりぎじえけせねべめれげ"
 # 長いひらがなの続きを字数で切るときは、この字の後を選ぶ（前の組ほど優先。「やって｜くるでしょう」「おいしく｜ありません」）。
@@ -107,10 +109,23 @@ def display_text(sentence: str) -> str:
     return ruby.strip(sentence).rstrip("。")
 
 
+def _find_all(text: str, word: str) -> list[int]:
+    out, k = [], text.find(word)
+    while k >= 0:
+        out.append(k)
+        k = text.find(word, k + 1)
+    return out
+
+
 def atoms(text: str, max_chars: int) -> list[str]:
     """改行してよい位置で区切った最小単位。max_chars を超えるものはそこで切る。"""
     out: list[str] = []
     cur = ""
+    # ひらがな＋漢字で一語のもの（ため息）。この字の後では切らない
+    # その語の前では切ってよい（長い｜ため息を）
+    found = [(s, w) for w in ONE_WORDS for s in _find_all(text, w)]
+    inside = {k for s, w in found for k in range(s, s + len(w) - 1)}
+    before = {s - 1 for s, _ in found if s > 0 and text[s - 1] not in OPEN_QUOTES}
     for i, c in enumerate(text):
         cur += c
         nxt = text[i + 1] if i + 1 < len(text) else ""
@@ -130,7 +145,7 @@ def atoms(text: str, max_chars: int) -> list[str]:
         ) or (
             _is_hiragana(c) and nxt in PREFIXES and _is_kanji(after)
         )
-        if boundary:
+        if (boundary or i in before) and i not in inside:
             out.append(cur)
             cur = ""
     if cur:
@@ -192,14 +207,55 @@ def wrap(text: str, max_chars: int) -> list[str]:
 
 
 KARAOKE_LEAD = 0.1   # 次の行を、読み始めるこの秒数前に出す
+PUNCT = "、。，．"
+SPACE = "　"
+
+
+def punct_plan(line: str) -> list[str]:
+    """句読点を外したときの、1字ごとの置き換え先（"" は消す）。subs.punctuation: false のとき（D-032）。
+
+    行末と、かっこ・ほかの記号の直前の句読点は消す（「嫌だ。」→「嫌だ」）。行の途中は全角スペースにして、
+    語の切れ目を残す（ある朝、彼は → ある朝　彼は）。"""
+    out = []
+    for i, c in enumerate(line):
+        if c not in PUNCT:
+            out.append(c)
+            continue
+        rest = line[i + 1:].lstrip(PUNCT)
+        out.append("" if not rest or rest[0] in BREAK_AFTER + OPEN_QUOTES else SPACE)
+    return out
+
+
+def drop_punctuation(line: str) -> str:
+    return "".join(punct_plan(line))
+
+
+def _drop_punctuation_event(e: Event) -> Event:
+    if e.syllables is not None:
+        plans = punct_plan("".join(s[0] for s in e.syllables))
+        e.syllables = [[p, a, b] for p, (_, a, b) in zip(plans, e.syllables) if p]
+    e.lines = [drop_punctuation(x) for x in e.lines]
+    return e
 
 
 def build_events(
     timing: dict, hook: str, *, max_chars: int, linger: float, sub_y: int,
     hook_seconds: float, hook_max_chars: int, hook_y: int, hook_alone: bool = False,
-    voice: tuple | None = None,
+    voice: tuple | None = None, punctuation: bool = True,
 ) -> list[Event]:
-    """voice = (音声, サンプリング周波数) を渡すと、カラオケの時刻を付け、行の切り替えも読みに合わせる。"""
+    """voice = (音声, サンプリング周波数) を渡すと、カラオケの時刻を付け、行の切り替えも読みに合わせる。
+    punctuation=False なら、行の区切り方は句読点ありのまま決めてから、句読点を外す（punct_plan）。"""
+    events = _build_events(timing, hook, max_chars=max_chars, linger=linger, sub_y=sub_y,
+                           hook_seconds=hook_seconds, hook_max_chars=hook_max_chars, hook_y=hook_y,
+                           hook_alone=hook_alone, voice=voice)
+    return events if punctuation else [_drop_punctuation_event(e) for e in events]
+
+
+def _build_events(
+    timing: dict, hook: str, *, max_chars: int, linger: float, sub_y: int,
+    hook_seconds: float, hook_max_chars: int, hook_y: int, hook_alone: bool,
+    voice: tuple | None,
+) -> list[Event]:
     events: list[Event] = []
     sentences = timing["sentences"]
     hook_end = hook_seconds
@@ -724,7 +780,8 @@ def run(project: Project, story_id: str) -> None:
             voice = (audio.mean(axis=1) if audio.ndim > 1 else audio, sr)
         events = build_events(
             timing, story.hook, linger=float(project.get("subs.linger_seconds")),
-            hook_alone=bool(project.get("subs.hook_alone", False)), voice=voice, **common,
+            hook_alone=bool(project.get("subs.hook_alone", False)), voice=voice,
+            punctuation=bool(project.get("subs.punctuation", True)), **common,
         )
     ass = to_ass(
         events, width=width, height=height, font_name=project.get("subs.font_name"),

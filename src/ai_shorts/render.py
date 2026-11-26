@@ -95,15 +95,30 @@ def soft_limit(x: np.ndarray, knee: float, ceiling: float) -> np.ndarray:
     return y
 
 
-def load_bgm(project: Project, work: Path) -> np.ndarray | None:
-    rel = project.get("bgm.path", None)
+def bgm_source(project: Project, track: str = "") -> str | None:
+    """使う曲のパス（config から見た相対）。track は物語 JSON の "bgm"（config の bgm.tracks のキー）。
+    空なら bgm.path。"""
+    if track:
+        tracks = project.get("bgm.tracks", {}) or {}
+        if track not in tracks:
+            raise AiShortsError(
+                f"BGM「{track}」が config.yaml の bgm.tracks にありません（ある曲: {', '.join(tracks) or 'なし'}）。")
+        return tracks[track]
+    return project.get("bgm.path", None)
+
+
+def load_bgm(project: Project, work: Path, track: str = "") -> np.ndarray | None:
+    rel = bgm_source(project, track)
     if not rel:
         log("BGM の設定がないので、声だけで作ります。")
         return None
     src = project.path(rel)
     if not src.exists():
+        if track:
+            raise AiShortsError(f"物語で選んだ BGM「{track}」のファイルがありません: {src}")
         log(f"BGM が見つからないので、声だけで作ります: {src}")
         return None
+    log(f"BGM: {src.name}")
     converted = work / "bgm_48k.wav"
     ffmpeg.convert_audio(src, converted, MIX_SAMPLE_RATE, 2)
     data, _ = sf.read(converted, dtype="float32", always_2d=True)
@@ -111,7 +126,7 @@ def load_bgm(project: Project, work: Path) -> np.ndarray | None:
     return data[start:]
 
 
-def build_audio(project: Project, work: Path) -> tuple[Path, float]:
+def build_audio(project: Project, work: Path, track: str = "") -> tuple[Path, float]:
     voice_path = work / "voice.wav"
     if not voice_path.exists():
         raise AiShortsError(f"{voice_path} がありません。先に tts を実行してください。")
@@ -121,7 +136,7 @@ def build_audio(project: Project, work: Path) -> tuple[Path, float]:
         ffmpeg.convert_audio(voice_path, converted, MIX_SAMPLE_RATE, 1)
         voice, _ = sf.read(converted, dtype="float32")
 
-    bgm = load_bgm(project, work)
+    bgm = load_bgm(project, work, track)
     gain_db = float(project.get("bgm.gain_db"))
     below = project.get("bgm.below_voice_lu", None)
     if bgm is not None:
@@ -249,9 +264,18 @@ def find_images(work: Path) -> list[Path]:
     return images
 
 
+def _story_bgm(project: Project, story_id: str) -> str:
+    """物語 JSON の "bgm"（なければ空 = bgm.path）。"""
+    path = project.root / "stories" / "approved" / f"{story_id}.json"
+    try:
+        return str(json.loads(path.read_text(encoding="utf-8")).get("bgm") or "")
+    except (OSError, json.JSONDecodeError):
+        return ""
+
+
 def run(project: Project, story_id: str) -> None:
     work = project.root / "work" / story_id  # tts が作る。なければ build_audio が止める
-    audio_path, duration = build_audio(project, work)
+    audio_path, duration = build_audio(project, work, _story_bgm(project, story_id))
 
     width = int(project.get("render.width"))
     height = int(project.get("render.height"))

@@ -33,6 +33,7 @@ class Story:
     about: str = ""  # 最後に出す、作品の出典と背景の一文（英語）。見出しは About this story
     # 映像：空か "images" = 静止画の背景（いつもの流れ）、"3d" = 3D の舞台（scripts/blender/{id}.py。D-028）
     visual: str = ""
+    bgm: str = ""  # config.yaml の bgm.tracks のキー。空なら bgm.path（D-033）
 
     @property
     def is_3d(self) -> bool:

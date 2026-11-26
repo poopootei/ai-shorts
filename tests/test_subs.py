@@ -1,5 +1,5 @@
 from ai_shorts.qa import check_subs
-from ai_shorts.subs import atoms, build_events, display_text, to_ass, wrap
+from ai_shorts.subs import atoms, build_events, display_text, drop_punctuation, to_ass, wrap
 
 
 def test_display_text_drops_final_period_only():
@@ -136,6 +136,39 @@ def test_build_events_splits_time_by_characters_and_lingers():
     assert subs[0].start == 1.0 and subs[0].end == round(1.0 + 4 * 8 / 23, 3)
     assert subs[1].end == 5.3
     assert subs[2].end == 7.3
+
+
+def test_wrap_keeps_tameiki_together():
+    assert wrap("私はそこへ長いため息を吹きこんだ", 10) == ["私はそこへ長い", "ため息を吹きこんだ"]
+    assert wrap("「忙しくて、ため息もつけない人よ」", 10) == ["「忙しくて、", "ため息もつけない", "人よ」"]
+    assert wrap("ため息をつく", 10) == ["ため息をつく"]
+
+
+def test_drop_punctuation():
+    assert drop_punctuation("駅の裏の路地に、") == "駅の裏の路地に"
+    assert drop_punctuation("ある朝、彼は") == "ある朝　彼は"
+    assert drop_punctuation("「嫌だ。」と言った") == "「嫌だ」と言った"
+    assert drop_punctuation("そう言って、「行こう") == "そう言って「行こう"
+    assert drop_punctuation("本当？　え、！") == "本当？　え！"
+
+
+def test_build_events_without_punctuation_keeps_line_breaks():
+    ev = build_events(TIMING, "その自販機は、願いを売っていた", max_chars=15, linger=0.3,
+                      sub_y=864, hook_seconds=2.0, hook_max_chars=10, hook_y=538, punctuation=False)
+    assert ev[0].lines == ["その自販機は", "願いを売っていた"]
+    subs = [e for e in ev if e.style == "Sub"]
+    assert [e.lines[0] for e in subs] == ["駅の裏の路地に", "誰も補充しない自動販売機がある", "中には誰もいない"]
+    # 時間の割り振りは句読点ありのときと同じ
+    assert [(e.start, e.end) for e in subs] == [(e.start, e.end) for e in events() if e.style == "Sub"]
+
+
+def test_drop_punctuation_keeps_karaoke_times_of_remaining_chars():
+    from ai_shorts.subs import Event, _drop_punctuation_event
+    e = Event(0.0, 2.0, "Sub", ["朝、彼。"], 864,
+              syllables=[["朝", 0.0, 0.2], ["、", 0.2, 0.3], ["彼", 0.5, 0.7], ["。", 0.7, 0.8]])
+    e = _drop_punctuation_event(e)
+    assert e.lines == ["朝　彼"]
+    assert e.syllables == [["朝", 0.0, 0.2], ["　", 0.2, 0.3], ["彼", 0.5, 0.7]]
 
 
 def test_hook_alone_ends_before_first_sentence():

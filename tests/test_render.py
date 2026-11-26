@@ -108,3 +108,15 @@ def test_fade_out_ends_silent():
     x = np.ones((100, 2), dtype=np.float32)
     y = fade_out(x, 10)
     assert y[-1].max() == 0.0 and y[89].min() == 1.0 and x[-1].min() == 1.0
+
+
+def test_bgm_source_picks_story_track_or_default(tmp_path):
+    from ai_shorts.config import Project
+    from ai_shorts.errors import AiShortsError
+    from ai_shorts.render import bgm_source
+
+    project = Project(root=tmp_path, config={"bgm": {"path": "a.wav", "tracks": {"rain": "r.wav"}}})
+    assert bgm_source(project) == "a.wav"
+    assert bgm_source(project, "rain") == "r.wav"
+    with pytest.raises(AiShortsError, match="rain"):
+        bgm_source(project, "nothing")
