@@ -99,7 +99,7 @@ bgm:
     pixel_quest:   ../../assets/bgm/1_Olio_Salmagundi/4_pixel_quest.wav     # 122秒
     quiet_pursuit: ../../assets/bgm/1_Olio_Salmagundi/5_quiet_pursuit.wav   # 115秒
   gain_db: -18              # below_voice_lu があるときは使わない
-  below_voice_lu: 10        # BGM を声より 10 LU 小さく。Content ID に拾われやすいよう nihongo（12）より少し大きめ（D-033）
+  below_voice_lu: 6         # BGM を声より 6 LU 小さく。10 では Content ID に判定されなかった（2026-11-26。D-033）
   fade_out_seconds: 1.5     # 動画の終わりで BGM を消していく
   start_seconds: 0          # 曲の頭から使う
 
