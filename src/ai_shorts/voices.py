@@ -30,6 +30,7 @@ class Voice:
     speed: float
     speed_max: float
     intonation_scale: float
+    credit_required: bool = True   # False なら説明文に書かない（表記が任意の声。D-035）
 
 
 def resolve(project: Project, voice_key: str | None) -> Voice:
@@ -56,6 +57,7 @@ def resolve(project: Project, voice_key: str | None) -> Voice:
         speed=float(v.get("speed", project.get("tts.speed"))),
         speed_max=float(v.get("speed_max", project.get("tts.speed_max"))),
         intonation_scale=float(v.get("intonation_scale", 1.0)),
+        credit_required=bool(v.get("credit_required", True)),
     )
 
 

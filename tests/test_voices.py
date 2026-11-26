@@ -18,7 +18,7 @@ CONFIG = {
     "voices": {
         "ofutonp": {"engine": "coeiroink", "style_id": 2, "credit": "COEIROINK:おふとんP"},
         "aida": {"engine": "aivisspeech", "style_id": 1310138976, "credit": "AivisSpeech:阿井田 茂",
-                 "speed": 0.95},
+                 "speed": 0.95, "credit_required": False},
         "broken": {"engine": "nothing", "style_id": 1, "credit": "x"},
     },
 }
@@ -34,6 +34,7 @@ def test_resolve_default_and_named_voice():
     assert (v.speed, v.speed_max) == (1.0, 1.15)
     a = resolve(project(), "aida")
     assert (a.engine_type, a.url, a.speed) == ("voicevox", "http://127.0.0.1:10101", 0.95)
+    assert v.credit_required and not a.credit_required   # 表記が任意の声は説明文に書かない（D-035）
 
 
 def test_resolve_errors_are_clear():
@@ -56,12 +57,21 @@ def test_description_uses_voice_credit():
     assert "出典" not in text
 
 
-def test_description_uses_visual_credit_instead_of_images():
+def test_description_omits_credits_without_obligation():
+    """表記の義務がないもの（CC0 / PDM の背景、Blender の 3D、表記が任意の声）は書かない（D-035）。"""
     s = Story(id="x", title="題", hook="引き", body="本文")
-    images = {"images": [{"source": "openverse", "license": "cc0"}]}
-    text = describe(s, "COEIROINK:おふとんP", images, visual={"kind": "3d", "credit": "3D（Blender）"})
-    assert "映像：3D（Blender）" in text and "背景画像" not in text
-    assert "背景画像：CC0（openverse）" in describe(s, "COEIROINK:おふとんP", images)
+    cc0 = {"images": [{"source": "openverse", "license": "cc0"}, {"source": "openverse", "license": "pdm"}]}
+    assert "背景画像" not in describe(s, "COEIROINK:おふとんP", cc0)
+    assert "映像" not in describe(s, "COEIROINK:おふとんP", cc0, visual={"kind": "3d"})
+    assert "声：" not in describe(s, "", None)
+
+
+def test_description_keeps_credits_that_are_required():
+    s = Story(id="x", title="題", hook="引き", body="本文")
+    mixed = {"images": [{"source": "openverse", "license": "cc0"}, {"source": "flickr", "license": "by"}]}
+    assert "背景画像：BY（flickr）" in describe(s, "VOICEVOX:四国めたん", mixed)
+    assert "映像：人形：だれか（CC BY）" in describe(s, "VOICEVOX:四国めたん", None,
+                                                 visual={"kind": "3d", "credit": "人形：だれか（CC BY）"})
 
 
 def test_description_shows_source():

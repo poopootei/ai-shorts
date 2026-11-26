@@ -10,7 +10,8 @@
 出力：work/{id}/3d/frames/####.jpg → work/{id}/video_3d.mp4
       （今の video.mp4 は上書きしない。動画CHECK の前に見比べるため）
 採用：--adopt で video_3d.mp4 を video.mp4 にする。前の video.mp4 は video_static.mp4 に残し、
-      work/{id}/visual.json（説明文の「映像：」のクレジット）を書く。続けて qa → 動画CHECK → approve-video。
+      work/{id}/visual.json（3D 版を採用した印。qa が見る）を書く。続けて qa → 動画CHECK → approve-video。
+      説明文に「映像：」は書かない（Blender・自前の人形・CC0 の人形は表記の義務がない。D-035）。
 """
 
 from __future__ import annotations
@@ -96,18 +97,6 @@ def compose(project, work: Path, out: Path) -> Path:
     return video
 
 
-QUATERNIUS = ("casual_man.glb", "casual_woman.glb")   # クレジットに名前を出す人形（CC0。assets/3d/characters/SOURCES.md）
-
-
-def credit_for(project, story_id: str) -> str:
-    """説明文の「映像：」。ふつう（自前の人形）は blender.credit。舞台が Quaternius の人形を使っていれば blender.credit_quaternius。"""
-    scene = SCENES / f"{story_id}.py"
-    text = scene.read_text(encoding="utf-8") if scene.exists() else ""
-    if any(f in text for f in QUATERNIUS):
-        return project.get("blender.credit_quaternius", "3D（Blender）、人形：Quaternius（CC0）")
-    return project.get("blender.credit", "3D（Blender）")
-
-
 def adopt(project, work: Path, story_id: str) -> Path:
     """3D 版を本番の video.mp4 にする。静止画の版は video_static.mp4 に残す（一度だけ）。"""
     src = work / "video_3d.mp4"
@@ -118,9 +107,7 @@ def adopt(project, work: Path, story_id: str) -> Path:
         video.replace(static)
         print(f"[3d] 静止画の版 → {static}")
     shutil.copy2(src, video)
-    credit = credit_for(project, story_id)
-    (work / "visual.json").write_text(
-        json.dumps({"kind": "3d", "credit": credit}, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    (work / "visual.json").write_text(json.dumps({"kind": "3d"}, indent=2) + "\n", encoding="utf-8")
     print(f"[3d] 採用 → {video}（続けて qa を実行してください）")
     return video
 

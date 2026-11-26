@@ -28,6 +28,7 @@
 - AIを使っていることは隠さず、「人が選んで手直ししている」と添える（policy.md の「物語」）。
 - 声のクレジットは `config.yaml` の `credit` と同じ表記にする。声を足したら書き足す（2026-11-26 に VOICEVOX の四国めたん・九州そらを足した。D-034。Studio の説明文にも足す）。
 - 動画の画面には声のクレジットを出さない。各動画の説明文とチャンネル説明文に出す（D-029、2026-11-25〜）。
+- クレジットは、書かないと支払いが要るものと、規約で表記が必須のものだけ書く（D-035、2026-11-26〜）。COEIROINK・VOICEVOX の声は書く。表記が任意の AivisSpeech（阿井田 茂）、Blender・人形（自前・CC0）・CC0 / PDM の背景画像は書かない。
 - 「毎日更新」と書くのは、予約投稿のペースが続いている間だけ。
 
 ### 案A（基本形）
@@ -54,7 +55,6 @@ COEIROINK:おふとんP
 COEIROINK:つくよみちゃん
 VOICEVOX:四国めたん
 VOICEVOX:九州そら
-AivisSpeech:阿井田 茂
 
 新しい話を毎日更新しています。
 気に入った話があれば、高評価とチャンネル登録で応援してもらえるとうれしいです。
@@ -67,7 +67,7 @@ AivisSpeech:阿井田 茂
 最後の一行で、世界が少しずれる。
 
 物語はAIが下書きし、人が選んで手直ししています。BGMはオリジナル。
-朗読：COEIROINK:おふとんP／COEIROINK:つくよみちゃん／VOICEVOX:四国めたん／VOICEVOX:九州そら／AivisSpeech:阿井田 茂
+朗読：COEIROINK:おふとんP／COEIROINK:つくよみちゃん／VOICEVOX:四国めたん／VOICEVOX:九州そら
 ```
 
 ### 案C（遊びを入れたもの）
@@ -80,7 +80,7 @@ AivisSpeech:阿井田 茂
 
 物語：AIの下書きを、人が選んで手直ししたもの
 BGM：オリジナル
-朗読：COEIROINK:おふとんP／COEIROINK:つくよみちゃん／VOICEVOX:四国めたん／VOICEVOX:九州そら／AivisSpeech:阿井田 茂
+朗読：COEIROINK:おふとんP／COEIROINK:つくよみちゃん／VOICEVOX:四国めたん／VOICEVOX:九州そら
 ```
 
 ## 競合（2026-11-21 に調査）

@@ -36,22 +36,31 @@ _LABELS = {
 }
 
 
+# 表記の義務がないライセンス。背景画像がこれだけなら、説明文に書かない（D-035）
+NO_ATTRIBUTION = {"CC0", "PDM"}
+
+
 def describe(story: Story, credit: str, images: dict | None, lang: str = "ja",
              visual: dict | None = None) -> str:
-    """投稿の説明文。visual（work/{id}/visual.json。3D の映像など）があれば、背景画像の行の代わりに書く。"""
+    """投稿の説明文。クレジットは、書かないと支払いが要るものや規約で表記が必須のものだけ書く（D-035）。
+    credit は声のクレジット（表記が任意の声なら空）。visual（work/{id}/visual.json）は credit があるときだけ書く
+    （Blender・自前や CC0 の人形は書かない）。背景画像は CC0 / PDM 以外のものだけ書く。"""
     label = _LABELS.get(lang, _LABELS["ja"])
     lines = [story.title, "", story.hook, ""]
     if story.tags:
         lines += [" ".join(f"#{t}" for t in story.tags), ""]
     if story.source:
         lines.append(f"{label['source']}{story.source}")
-    lines.append(f"{label['voice']}{credit}")
+    if credit:
+        lines.append(f"{label['voice']}{credit}")
     if visual and visual.get("credit"):
         lines.append(f"{label['visual']}{visual['credit']}")
     elif images and images.get("images"):
-        sources = sorted({i.get("source") or "?" for i in images["images"]})
-        licenses = sorted({(i.get("license") or "?").upper() for i in images["images"]})
-        lines.append(f"{label['images']}{' / '.join(licenses)}（{', '.join(sources)}）")
+        need = [i for i in images["images"] if (i.get("license") or "?").upper() not in NO_ATTRIBUTION]
+        if need:
+            sources = sorted({i.get("source") or "?" for i in need})
+            licenses = sorted({(i.get("license") or "?").upper() for i in need})
+            lines.append(f"{label['images']}{' / '.join(licenses)}（{', '.join(sources)}）")
     return "\n".join(lines) + "\n"
 
 
@@ -145,6 +154,7 @@ def run(project: Project, story_id: str) -> None:
     # 声のクレジットは tts が timing.json に書いたもの（声ごとに違う）
     timing = json.loads((work / "timing.json").read_text(encoding="utf-8"))
     credit = timing.get("credit", "")
+    credit_required = timing.get("credit_required", True)
     images_path = work / "images.json"
     images = json.loads(images_path.read_text(encoding="utf-8")) if images_path.exists() else None
     visual_path = work / "visual.json"    # 3D の映像を採用したとき（scripts/render_3d.py --adopt）
@@ -157,13 +167,17 @@ def run(project: Project, story_id: str) -> None:
     description = work / "description.txt"
     if story and credit:
         description.write_text(
-            describe(story, credit, images, lang=project.get("qa.description_lang", "ja"), visual=visual),
+            describe(story, credit if credit_required else "", images,
+                     lang=project.get("qa.description_lang", "ja"), visual=visual),
             encoding="utf-8",
         )
-    credit_ok = bool(credit) and description.exists() and credit in description.read_text(encoding="utf-8")
-    checks.append(Check("クレジット", credit_ok,
-                        f"説明文に {credit}" if credit_ok
-                        else f"説明文に声のクレジット（{credit or 'timing.json に記録なし'}）がありません"))
+    if credit and not credit_required:
+        checks.append(Check("クレジット", description.exists(), f"{credit} は表記が任意なので書かない"))
+    else:
+        credit_ok = bool(credit) and description.exists() and credit in description.read_text(encoding="utf-8")
+        checks.append(Check("クレジット", credit_ok,
+                            f"説明文に {credit}" if credit_ok
+                            else f"説明文に声のクレジット（{credit or 'timing.json に記録なし'}）がありません"))
 
     passed = all(c.passed for c in checks)
     (work / "qa.json").write_text(

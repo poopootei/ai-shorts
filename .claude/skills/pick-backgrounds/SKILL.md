@@ -36,4 +36,4 @@ Python は `.venv\Scripts\python`（以下 `py`）。画像は CC0 か PDM だ�
 
 ## 記録
 
-出典とライセンスは `work/<id>/images.json` に自動で残り、qa が説明文（`ready/<id>.txt`）に「背景画像：CC0（出典）」として書く。
+出典とライセンスは `work/<id>/images.json` に自動で残る。CC0 / PDM は表記の義務がないので、説明文には書かない（D-035。表記が必要なライセンスの画像だけ「背景画像：」として書く）。

@@ -203,6 +203,7 @@ def run(project: Project, story_id: str, client: TtsClient | None = None) -> Non
         "engine": voice.engine,
         "style_id": voice.style_id,
         "credit": voice.credit,
+        "credit_required": voice.credit_required,
         "speed": speed,
         "intonation_scale": settings.intonation_scale,
         "sample_rate": settings.sample_rate,
@@ -311,7 +312,8 @@ def run_lesson(project: Project, story: Any, client: TtsClient | None,
     sf.write(out / "voice.wav", audio, settings.sample_rate, subtype="PCM_16")
     timing = {
         "story_id": story.id, "voice": voice.key, "engine": voice.engine,
-        "style_id": voice.style_id, "credit": voice.credit, "format": "lesson",
+        "style_id": voice.style_id, "credit": voice.credit,
+        "credit_required": voice.credit_required, "format": "lesson",
         "speed": cfg["slow_speed"], "intonation_scale": settings.intonation_scale,
         "sample_rate": settings.sample_rate, "duration": round(duration, 3),
         "paragraphs": paragraphs, "sentences": entries, "lesson": lesson,
