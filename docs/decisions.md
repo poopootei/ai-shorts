@@ -354,3 +354,15 @@
 - タブの名前は config の `share.label`（`data/<ch>/channel.json` に送る）。ページは `/?ch=<ch>`。動画は `/v/<ch>/<id>.mp4`、印は `/api/mark/<ch>/<id>`。
 - 分ける前の `data/<id>/` は、次の `share` が `data/shortshort/<id>/` へ移す（それまでの受け渡しは shortshort のものだけだった）。タブレットの印（mark.json）もそのまま移る。
 
+## D-040 2026-11-28 動画のメタデータを残し、受け渡しを claude.ai の Artifact のページにする
+- ユーザーの希望：動画のメタデータ（使った声・作った時刻・高評価誘導（まだ入れていない）など）を管理して、今後の改善に使いたい。MiniPC の受け渡しを Artifact でできるなら、そちらがよい。
+- メタデータ：QA に通ったとき、物語 JSON の `meta.made` に作りの記録を書く（`src/ai_shorts/meta.py`）。作った時刻・長さ・声（名前・エンジン・style・速さ）・映像（3d / images）・3D の舞台のファイルとハッシュ・BGM・音量・hook・タグ・型・オチ・高評価誘導・コードのコミット。work/ は git に入らないので、残したいものはここに写す。
+  - 型・オチ・高評価誘導は物語 JSON の `pattern`・`ending`・`cta` に書く（物語を書くときに決める）。`cta` が空なら「なし」。
+  - 投稿したあとの数字（再生数・高評価・コメント・平均再生率・平均視聴時間・登録者の増加）は `meta.stats` に日付ごとに足す（`python -m ai_shorts -c <ch> stats <id> --views ...` か、受け渡しのページ）。公開日から何日目か（days）も書く。YouTube の数字を API で自動で取るのは、使う権限を `youtube.upload` だけにした D-015 を広げることになるので、まだしない（手で入れる）。
+  - QA の前からある動画は `python -m ai_shorts -c <ch> meta <id>...` で work/ から書いた（作った時刻は video.mp4 の時刻、コミットは分からないので書かず `backfilled` を付ける）。cooking の 2 本と、work/ が残っている shortshort の投稿済み 8 本。
+- 受け渡しのページ：https://claude.ai/artifact/6Hzcs6gN694tWP1rjrX1ST（自分だけが見られる。タブレットの claude.ai にログインして開く）。
+  - 中身は `share_app/page.html` をもとに `scripts/share_page.py build` が作る（全チャンネルで 1 ページ、タブで切り替え）。動画は 1 本 15MB まで（Artifact の道具の上限。超えたら止まる）。
+  - タブレットで「投稿した」「ボツ」・数字を送ると、ページの db（`marks`・`stats`）に入る。Claude が db を読み、`scripts/share_page.py apply` で記録にして、記録できたものを db から消し、ページを作り直して公開する。ページを更新できるのは Claude のセッションだけなので、手で打つコマンドはない（「受け渡しを同期して」と頼む）。
+  - 動画は claude.ai に上がる（外のサービス。自分だけが見られる設定）。MiniPC（LAN の中だけ）とはここが違う。ユーザーが Artifact のほうがよいと言ったので試す。
+  - 2026-11-28 ユーザーがタブレットで試し、保存・コピー・送信が全部使えた。受け渡しはこのページにする。MiniPC の share（D-016・D-039）は使わない（コード `share.py`・`share_app/server.py` は残す。MiniPC のサービスを止めるかはユーザーが決める）。
+

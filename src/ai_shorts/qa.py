@@ -16,6 +16,7 @@ import soundfile as sf
 from . import ffmpeg
 from .config import Project
 from .errors import AiShortsError, StoryError
+from . import meta
 from .story import Story, load_approved
 
 
@@ -198,4 +199,7 @@ def run(project: Project, story_id: str) -> None:
         raise AiShortsError(f"{story_id} は QA に通りませんでした（{work / 'qa.json'}）。")
     shutil.copy2(video, dst)
     shutil.copy2(description, ready / f"{story_id}.txt")
+    # 作りの記録を物語 JSON の meta.made に残す（work/ は git に入らないので。D-040）
+    meta.write_made(project.root / "stories" / "approved" / f"{story_id}.json",
+                    meta.collect(project, story, lufs=lufs))
     log(f"合格 → {dst}")

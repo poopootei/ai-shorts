@@ -4,17 +4,19 @@
 
 動画を作る工程（tts / subs / render / qa / all）と、状態の管理
 （status / ideas / approve-video / reject-video / posted / reject-story / revive-story）、
-YouTube への予約投稿（upload / youtube-login）、タブレットへの受け渡し（share）。
+YouTube への予約投稿（upload / youtube-login）、タブレットへの受け渡し（share）、
+動画のメタデータと投稿後の数字（meta / stats。D-040）。
 """
 
 from __future__ import annotations
 
 import argparse
 import datetime as dt
+import json
 import sys
 from typing import Callable
 
-from . import library, qa, render, subs, tts, upload
+from . import library, meta, qa, render, subs, tts, upload
 from .config import Project, channel_names, load_project
 from .errors import AiShortsError
 from .story import is_3d_story, list_approved
@@ -75,6 +77,17 @@ def build_parser() -> argparse.ArgumentParser:
     p = sub.add_parser("share", help="投稿待ち（upload/）を MiniPC に送り、タブレットで保存・コピーできるようにする")
     p.add_argument("--install", action="store_true", help="MiniPC にサーバーを置いて起動し直す（初回・server.py を変えたとき）")
 
+    p = sub.add_parser("meta", help="動画のメタデータ（物語 JSON の meta.made）を work/ から作り直す・見る（D-040）")
+    p.add_argument("ids", nargs="+", help="物語の id")
+    p.add_argument("--show", action="store_true", help="書かずに、いまの meta を見せるだけ")
+
+    p = sub.add_parser("stats", help="投稿したあとの数字を記録する（物語 JSON の meta.stats。D-040）")
+    p.add_argument("id")
+    p.add_argument("--date", default="", help="数字を見た日 YYYY-MM-DD。省略すると今日")
+    for k, label in meta.STAT_FIELDS.items():
+        p.add_argument(f"--{k.replace('_', '-')}", dest=k, default=None, help=label.replace("%", "%%"))
+    p.add_argument("--note", default="", help="メモ")
+
     p = sub.add_parser("reject-story", help="物語をボツにする：stories/draft → stories/rejected")
     p.add_argument("id")
     p.add_argument("--reason", required=True, help="ボツの理由")
@@ -93,8 +106,8 @@ def run_stages(project: Project, story_id: str) -> None:
     three_d = is_3d_story(project, story_id)
     for name, stage in STAGES.items():
         if three_d and name == "qa":
-            print(f"[3d] {story_id} は 3D の物語です。qa の前に、舞台 scripts/blender/{story_id}.py を書き、"
-                  f"scripts/render_3d.py -c <ch> {story_id}（下見は --stills）→ --adopt で採用してから qa を実行してください。")
+            print(f"[3d] {story_id} は 3D の物語です。qa の前に、舞台 scenes/{story_id}.js を書き、"
+                  f"scripts/render_three.py -c <ch> {story_id}（下見は --stills）→ --adopt で採用してから qa を実行してください。")
             return
         stage(project, story_id)
 
@@ -165,6 +178,37 @@ def run_upload(project: Project, args: argparse.Namespace) -> None:
     upload.run(project, ids, start=start, dry_run=args.dry_run)
 
 
+def run_meta(project: Project, args: argparse.Namespace) -> None:
+    """QA の前からある動画にも meta.made を書く。作った時刻は work/{id}/video.mp4 の時刻にする。"""
+    from .story import Story
+    for story_id in args.ids:
+        _, path = library.find_story(project, story_id)
+        data = json.loads(path.read_text(encoding="utf-8"))
+        if args.show:
+            print(f"{story_id}: {json.dumps(data.get('meta', {}), ensure_ascii=False, indent=2)}")
+            continue
+        video = project.root / "work" / story_id / "video.mp4"
+        if not video.exists():
+            raise AiShortsError(f"{video} がないので、作りの記録を作れません。")
+        known = Story.__dataclass_fields__.keys()
+        story = Story(**{k: v for k, v in data.items() if k in known})
+        lufs = None
+        qa_json = project.root / "work" / story_id / "qa.json"
+        if qa_json.exists():
+            for c in json.loads(qa_json.read_text(encoding="utf-8")).get("checks", []):
+                if c.get("name") == "音量":
+                    try:
+                        lufs = float(c["detail"].split()[0])
+                    except (ValueError, IndexError):
+                        pass
+        when = dt.datetime.fromtimestamp(video.stat().st_mtime).astimezone()
+        made = meta.collect(project, story, lufs=lufs, now=when)
+        made.pop("code_commit", None)   # 作ったときのコミットは分からない
+        made["backfilled"] = dt.date.today().isoformat()
+        meta.write_made(path, made)
+        print(f"{story_id}: meta.made を書いた（{path.relative_to(project.root).as_posix()}）")
+
+
 def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
     try:
@@ -202,6 +246,15 @@ def main(argv: list[str] | None = None) -> int:
             if args.install:
                 share.install(project)
             share.sync(project)
+        elif args.stage == "meta":
+            run_meta(project, args)
+        elif args.stage == "stats":
+            _, path = library.find_story(project, args.id)
+            data = json.loads(path.read_text(encoding="utf-8"))
+            entry = {"date": args.date or dt.date.today().isoformat(), "note": args.note,
+                     **{k: getattr(args, k) for k in meta.STAT_FIELDS}}
+            row = meta.add_stats(path, entry, meta.posted_date(data))
+            print(f"数字を記録 → {path.relative_to(project.root).as_posix()}: {json.dumps(row, ensure_ascii=False)}")
         elif args.stage == "reject-story":
             path = library.reject_story(project, args.id, args.reason, args.idea)
             print(f"ボツ → {path.relative_to(project.root).as_posix()}")

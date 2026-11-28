@@ -35,6 +35,10 @@ class Story:
     # 映像：空か "images" = 静止画の背景（いつもの流れ）、"3d" = 3D の舞台（scenes/{id}.js を three.js で。D-028・D-037）
     visual: str = ""
     bgm: str = ""  # config.yaml の bgm.tracks のキー。空なら bgm.path（D-033）
+    # 動画のメタデータ（meta.made）に写す、作りのメモ（D-040）
+    pattern: str = ""  # 型（例「だんだん大きく」「拡大の画」）
+    ending: str = ""   # オチ（例「100個の温泉卵が1個たりない → サルが食べていた」）
+    cta: str = ""      # 高評価・登録の誘導（まだ入れていない。空なら「なし」）
 
     @property
     def is_3d(self) -> bool:

@@ -44,7 +44,8 @@ scripts/three/kit/      舞台の共通の部品（core・kitchen・people・roo
 ## 2. 物語を書いて承認する
 
 - write-stories スキルの手順で、`stories/draft/{YYYYMMDD-NNN}.json` に書く（id は全フォルダで重ならないように）。決まりは config の `story.*`：本文 150〜260 字、段落 4〜8（1段落 = 1場面）、1文 40 字以内、hook 15 字以内（画面では 7 字で折り返す。「→」の後で切れる）。
-- 項目：`"visual": "3d"`、`"voice": "tsukuyomi"`（いまは全部この声）、`tags`、`notes`（型・オチ・見せ方のメモ）、必要なら `description`。`image_prompts` は段落の数だけ（3D では使わない）。
+- 項目：`"visual": "3d"`、`"voice": "tsukuyomi"`（いまは全部この声）、`tags`、`notes`（型・オチ・見せ方のメモ）、必要なら `description`。
+- `pattern`（型）・`ending`（オチ）・`cta`（高評価誘導。まだ入れていないので空）を1行ずつ書く。QA が `meta.made` に写し、投稿後の数字と見比べる（D-040）。`image_prompts` は段落の数だけ（3D では使わない）。
 - `py scripts/check_story.py -c cooking <id> --readings` で読みを確かめる（「その間」→「そのあいだ」、「中は」→「なかは」、「焼いて固めたら」→「こんがり焼いたら」のように書き換えた）。`py scripts/approve_story.py -c cooking <id>` で承認（物語CHECK はしない。D-018）。
 
 ## 3. 声・字幕
@@ -81,5 +82,5 @@ scripts/three/kit/      舞台の共通の部品（core・kitchen・people・roo
 ## 6. 動画CHECK のあと・投稿
 
 - OK・ボツ・投稿は review-and-post スキル。ボツは、ユーザーの言葉から理由と改善案を残し、channel.md の「型の試作」にも反応を書き足す（次の型選びに使う）。
-- タブレットへの受け渡し：`py -m ai_shorts -c cooking share` → 8040 の Web アプリの「へんてこ食堂」タブ（D-039）。
+- タブレットへの受け渡し：claude.ai の受け渡しのページの「へんてこ食堂」タブ（review-and-post スキル。D-040）。
 - YouTube への `upload` は、cooking の YouTube チャンネルを作り、`secrets/` に認証を置き、`youtube-login` してから（runbook 3-6）。チャンネル名が決まったら channel.md の基本情報を埋める。

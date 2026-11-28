@@ -1,6 +1,6 @@
 ---
 name: review-and-post
-description: ai-shorts の動画CHECK（ユーザーが見て OK / ボツ）、YouTube への予約投稿（upload）とタブレットへの受け渡し（share）と投稿の記録、ボツ（物語・動画）の理由と改善案の記録、状況の一覧を扱う。「この動画OK」「動画をボツに」「作り直して」「投稿して」「予約して」「タブレットで上げたい」「MiniPC に送って」「投稿した」「アップした」「URL はこれ」「投稿待ちは？」「いまの状況」「ボツの一覧」「改善案を見せて」「ボツにした話を直したい」など、作ったあとの確認・投稿・ボツの管理では必ずこのスキルを使う。物語を書く・承認するのは write-stories、動画を作るのは make-shorts。
+description: ai-shorts の動画CHECK（ユーザーが見て OK / ボツ）、YouTube への予約投稿（upload）とタブレットへの受け渡し（claude.ai のページ）と投稿の記録・投稿後の数字、ボツ（物語・動画）の理由と改善案の記録、状況の一覧を扱う。「この動画OK」「動画をボツに」「作り直して」「投稿して」「予約して」「タブレットで上げたい」「ページに送って」「受け渡しを同期して」「数字を入れた」「投稿した」「アップした」「URL はこれ」「投稿待ちは？」「いまの状況」「ボツの一覧」「改善案を見せて」「ボツにした話を直したい」など、作ったあとの確認・投稿・ボツの管理では必ずこのスキルを使う。物語を書く・承認するのは write-stories、動画を作るのは make-shorts。
 ---
 
 # 動画CHECK・投稿・ボツを記録する
@@ -25,7 +25,7 @@ stories/rejected（理由・改善案）                     rejected/{id}-{n}.m
 ## 動画CHECK（ユーザーが判断する）
 
 - `ready/<id>.mp4` を SendUserFile で渡し、スマホで見てもらう。**Claude が自分で OK にしない**（人の選別はここだけ。物語CHECK はしない。D-018・docs/policy.md）。物語は見せていないので、話そのものの良し悪しもここで判断してもらう。
-- OK と言われたら：`py -m ai_shorts -c <ch> approve-video <id> [<id> ...] --note "ユーザーのコメント"` → `upload/` に移る（投稿待ち）。続けて `share` で MiniPC に送り、URL を伝える（ユーザーはタブレットから上げている。D-016）。
+- OK と言われたら：`py -m ai_shorts -c <ch> approve-video <id> [<id> ...] --note "ユーザーのコメント"` → `upload/` に移る（投稿待ち）。続けて受け渡しのページを新しくし、URL を伝える（ユーザーはタブレットから上げている。下の「タブレットへの受け渡し」）。
 - ボツと言われたら、**理由と改善案をユーザーの言葉から聞き取って**記録する（聞いていなければ1回だけ聞く。改善案は Claude が案を出して確かめてもよい）。
   - 作り直す：`py -m ai_shorts -c <ch> reject-video <id> --reason "..." --idea "..." --remake` → 動画は `rejected/<id>-<n>.mp4`、物語は approved に残る。続けて直して（背景・config・本文）作り直す。本文を変えたら全文を見せて確認をもらう。
   - 物語ごとやめる：`... --drop` → 物語も `stories/rejected/` へ。
@@ -41,19 +41,28 @@ stories/rejected（理由・改善案）                     rejected/{id}-{n}.m
 - 「ログインが切れています」「パッケージが入っていません」はエラーの文面どおりに。ログインはブラウザで行うので、ユーザーに `youtube-login` を頼む。
 - 途中で失敗したら、上がったもの（記録済み）と `upload/` に残ったものを分けて伝える。もう一度 `upload` すれば残りだけ上がる。
 
-## タブレットへの受け渡し（share）
+## タブレットへの受け渡し（claude.ai の Artifact のページ。D-040）
 
-- 「タブレットで上げたい」「MiniPC に送って」と言われたら：`py -m ai_shorts -c <ch> share`（初回・`share_app/server.py` を変えたときは `--install`）。`upload/` の動画・タイトル・説明文が MiniPC の `data/<ch>/` に置かれ、`upload/` にないものは消える（そのチャンネルの分だけ。D-016・D-039、runbook.md 3-6）。
-- 出力の URL（`share.url` に `?ch=<ch>` が付く。Web アプリはチャンネルごとのタブ）をユーザーに伝える。タブレットで動画を保存し、タイトル・説明文をコピーして YouTube アプリで上げてもらう。
-- `share` は YouTube に何も送らないので、投稿の了承は要らない。ただし動画CHECK に通ったもの（`upload/`）だけが対象。
-- タブレットで「投稿した」「ボツ」を送ったものは、`share` が自動で記録する（`posted` / `reject-video` と同じ。出力に「記録した」と出る）。結果をユーザーに伝える。
-- 「要対応」が出たら対応する：改善案が空のボツは、理由から改善案を出してユーザーに確かめ、`reject-video <id> --reason "..." --idea "..." --remake`（または `--drop`。出力のとおり）で記録し、もう一度 `share`。
+- ページ：https://claude.ai/artifact/6Hzcs6gN694tWP1rjrX1ST（全チャンネルで1つ。タブでチャンネルを切り替える。自分だけが見られる）。ユーザーはタブレットの claude.ai にログインして開き、動画を保存し、タイトル・説明文をコピーして YouTube アプリで上げる。2026-11-28 にタブレットで保存・コピー・送信が使えると確かめた。
+- **ページを新しくする**（動画CHECK の OK のあと・記録のあと・「タブレットで上げたい」「ページに送って」）：
+  1. `py scripts/share_page.py build -c cooking -c shortshort --out <スクラッチパッド>/share_page`（受け渡しに載せるチャンネルを全部 `-c` で渡す。タブの順になる）。15MB を超える動画はエラーで止まるので、書き出し直す。
+  2. Artifact の道具で、出力の `page`（index.html）を公開し直す：`root` は out、`files` は出力の `videos` の公開パス（`v/<ch>/<id>.mp4`）。前に載せて、もう `videos` にない動画は `null` で消す。このセッションでまだ読んでいなければ、先に `action: "read"` で今の版を読み、`url` を渡す（渡さないと別のページができる）。
+  3. ページの URL をユーザーに伝える。
+- `upload/` の動画が claude.ai に上がる（自分だけが見られる）。YouTube には何も送らないので、投稿の了承は要らない。動画CHECK に通ったもの（`upload/`）だけが対象。
+- **送られた記録を入れる**（「受け渡しを同期して」「投稿した」「タブレットで送った」）：
+  1. ArtifactData の `list` で `marks` と `stats` を読み、中身を `{"marks": [...], "stats": [...]}` の1つの JSON にする（中身はそのまま。`ch`・`id` を持つ）。
+  2. `py scripts/share_page.py apply -c cooking -c shortshort <json>`。印は `posted` / `reject-video` と同じ記録に、数字は物語 JSON の `meta.stats` に入る。
+  3. 出力の `done` の文書を ArtifactData の `batch`（delete）で消し、上の手順でページを新しくする。`logs`（記録したこと）をユーザーに伝える。
+  4. `pending`（要対応）に対応する：改善案が空のボツは、理由から改善案を出してユーザーに確かめ、`reject-video <id> --reason "..." --idea "..." --remake`（または `--drop`）で記録し、その印を db から消す。
+- 数字は手でも入れられる：`py -m ai_shorts -c <ch> stats <id> --views 1200 --likes 30 --avg-view-pct 72.5 [--date YYYY-MM-DD]`。
+- 動画ごとの作りの記録（声・作った時刻・型・オチ・高評価誘導など）は物語 JSON の `meta.made`（QA が書く）。見るときは `py -m ai_shorts -c <ch> meta <id> --show`。
 - 記録が変わるので、ユーザーに頼まれたらコミットする。
+- MiniPC の受け渡し（`py -m ai_shorts -c <ch> share`、8040 の Web アプリ。D-016・D-039）は使わない（D-040）。コードは残してある。
 
 ## 投稿の記録（手で上げたとき）
 
-- 「投稿した」「投稿済みです」と言われたら、まず `share` を実行する（タブレットで「投稿した」が押してあれば、それで日付・URL つきで記録される）。
-- 押していなかったものは下の `posted` で記録し、もう一度 `share` で MiniPC から消す。日付を聞いていなければ今日で記録し、違えば直すと伝える。
+- 「投稿した」「投稿済みです」と言われたら、まず受け渡しのページの記録を入れる（タブレットで「投稿した」が送ってあれば、それで日付・URL つきで記録される）。
+- 送っていなかったものは下の `posted` で記録し、ページを新しくして投稿待ちから外す。日付を聞いていなければ今日で記録し、違えば直すと伝える。
 
 - 投稿待ちの動画は `upload/<id>.mp4`、説明欄に貼る文は `upload/<id>.txt`。必要なら txt の中身をそのまま見せる。
 - 「投稿した」と言われたら：`py -m ai_shorts -c <ch> posted <id> --platform youtube --url <URL> [--date 公開日]`

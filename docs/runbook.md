@@ -154,13 +154,18 @@ Claude Code で作業するときは、`.claude/skills/` のスキル（下の�
 
 手で上げるとき：YouTube Studio で `upload/<id>.mp4` を上げ、説明欄に `upload/<id>.txt` を貼る。そのあと 3-7 で記録する。
 
-タブレットから上げるとき（D-016）：
+タブレットから上げるとき（D-016。MiniPC の手順。D-040 からは下の Artifact のページを使う）：
 1. `.venv\Scripts\python -m ai_shorts -c <ch> share` で `upload/` を MiniPC に送る（初回と `share_app/server.py` を変えたときは `--install` を付ける）。チャンネルごとに `data/<ch>/` に置くので、どのチャンネルの share も、ほかのチャンネルの受け渡しを消さない（D-039）。
 2. タブレットのブラウザで `share.url`（http://192.168.1.7:8040/）を開く。上のタブでチャンネルを選ぶ（タブの名前は config の `share.label`。`?ch=<ch>` で直接開ける）。「動画を保存」で mp4 を保存し、YouTube アプリで上げる。タイトル・説明文は「コピー」で貼る。予約の日時の目安も出る（`youtube:` の設定があるとき）。
 3. 上げたら「投稿した」で公開日（予約なら公開される日）と URL を送る。見てやめるなら「ボツ」で理由・改善案・作り直すか物語ごとかを送る。次の `share` がこのPCの記録にして（`posted` / `reject-video` と同じ）、MiniPC から消す。`share` までは「取り消す」で戻せる。
    - ボツで改善案が空なら記録されず、`share` が「要対応」と出す。改善案を決めて `reject-video` で記録する。
    - 記録が増えるので、`share` のあとはコミットする。
 - 接続できないとき：MiniPC が起きているか、`ssh lenovo` が通るかを見る。ページが開かないときは MiniPC で `systemctl --user status ai-shorts-share`。
+
+claude.ai の Artifact のページで受け渡す（いまはこちら。D-040。上の MiniPC の手順は使わない）：https://claude.ai/artifact/6Hzcs6gN694tWP1rjrX1ST
+1. Claude が `py scripts/share_page.py build -c cooking -c shortshort --out <スクラッチパッド>/share_page` でページと動画を作り、Artifact の道具で `<out>/index.html` を公開し直す（動画は `files` で `v/<ch>/<id>.mp4` に置く。もう投稿待ちでない動画は `null` で消す）。全チャンネルで1ページなので、`-c` は受け渡しに載せるチャンネルを全部渡す。
+2. タブレットで claude.ai にログインしてページを開く。保存・コピー・「投稿した」「ボツ」は MiniPC のページと同じ。下の「投稿したものの数字」に YouTube Studio の数字を入れられる。
+3. 「受け渡しを同期して」と頼まれたら、Claude が ArtifactData で `marks`・`stats` を読んで1つの JSON（`{"marks": [...], "stats": [...]}`）にし、`py scripts/share_page.py apply -c cooking -c shortshort <json>` で記録する。出力の `done` の文書を db から消し、1 からやり直してページを新しくする。`pending` は「要対応」（MiniPC の share と同じ）。
 - iPad の Safari では、保存した動画は「ファイル」に入る。YouTube アプリで選ぶには、共有メニューの「ビデオを保存」で写真に入れる。
 - BGM：方針は自作 BGM（`assets/bgm/`、[bgm.md](bgm.md)）。Studio のエディタ（「音声」）で後付けできるのは YouTube オーディオライブラリの曲だけで、自作曲の Content ID 収益にはつながらない。
 
@@ -215,5 +220,6 @@ Claude Code で作業するときは、`.claude/skills/` のスキル（下の�
 
 - 有料 API は使わない。外部への通信は、ダウンロード（エンジン・声・フォント）と Openverse の画像検索・取得だけ。
 - AivisSpeech は必ず `--disable_sentry` で起動する（エラー情報の外部送信を切る）。
-- `share` は LAN の MiniPC に ssh で送るだけで、インターネットには出ない（D-016）。
+- `share`（MiniPC。いまは使わない）は LAN の MiniPC に ssh で送るだけで、インターネットには出ない（D-016）。
+- 受け渡しの Artifact のページ（D-040）は、投稿待ちの動画・タイトル・説明文を claude.ai に上げる（自分だけが見られる）。
 - アプリ内ブラウザで YouTube Music などを開くと音が鳴ることがある。調べ終わったらタブを閉じる。

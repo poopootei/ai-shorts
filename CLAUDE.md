@@ -78,5 +78,6 @@ Claude Code では、依頼に合うスキル（`.claude/skills/`）を使って
 - **ready/**: QA に合格し、動画CHECK（人）を待つもの
 - **upload/**: 動画CHECK に合格し、投稿を待つもの（ユーザーが頼んだら `upload` で予約投稿）
 - **posted/**: 投稿済みの原本。物語は `stories/posted/`
+- **メタデータ**: 物語 JSON の `meta`。`made` は QA が書く作りの記録（声・作った時刻・型・オチ・高評価誘導など）、`stats` は投稿後の数字（D-040）
 - **ボツ**: 物語は `stories/rejected/`、動画は `rejected/{id}-{n}.mp4`。理由と改善案を物語 JSON の `history` に必ず残す
 - **流れ**: 物語（Claude が書いて検査）→ 動画 → 動画CHECK（人）→ 投稿（人が頼んで `upload`）。状態は `python -m ai_shorts -c <ch> status`、改善案は `python -m ai_shorts -c <ch> ideas`（docs/runbook.md 3）
