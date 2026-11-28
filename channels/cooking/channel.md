@@ -11,7 +11,7 @@
 | 映像 | three.js（D-037）。舞台は `scenes/{id}.js`、書き出しは `scripts/render_three.py`。作り方は `make-cooking` スキル |
 | 声 | つくよみちゃん（COEIROINK。説明文に表記が必要） |
 | BGM | Olio Salmagundi の cafe_bossa（自作。D-033） |
-| 投稿 | まだ。YouTube のチャンネルと認証（`secrets/`）はこれから。タブレットへの受け渡し（share）は止めてある（config に理由） |
+| 投稿 | まだ。YouTube のチャンネルと認証（`secrets/`）はこれから。タブレットへの受け渡し（share）は 8040 の Web アプリの「へんてこ食堂」タブ（D-039） |
 | 作り方 | `make-cooking` スキル（型とオチの決め方、置き場所、舞台の書き方、つまずいたところ） |
 
 ## チャンネル説明文（案。2026-11-28）

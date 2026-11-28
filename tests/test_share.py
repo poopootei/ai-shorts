@@ -23,11 +23,13 @@ server = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(server)
 
 
-def make_project(tmp_path, youtube=True):
+def make_project(tmp_path, youtube=True, ch="shortshort"):
     config = {"share": dict(SHARE)}
     if youtube:
         config["youtube"] = dict(YT)
-    return Project(root=tmp_path, config=config)
+    root = tmp_path / ch
+    root.mkdir(exist_ok=True)
+    return Project(root=root, config=config)
 
 
 def ready(project, sid, title="題", size=3):
@@ -76,7 +78,7 @@ class FakeSsh:
 
     def __call__(self, cmd, input=None, capture_output=True, timeout=None):
         self.calls.append((cmd, input))
-        out = json.dumps(self.remote).encode() if cmd[-2:] == ["-", SHARE["remote_dir"]] else b""
+        out = json.dumps(self.remote).encode() if input == share.REMOTE_LIST.encode("utf-8") else b""
         return subprocess.CompletedProcess(cmd, 0, out, b"")
 
 
@@ -96,6 +98,40 @@ def test_sync_sends_new_videos_and_meta_and_removes_gone(tmp_path):
     assert any(c[-1] == "20261120-001" for c, _ in fake.calls)
     meta = next(json.loads(i) for c, i in fake.calls if "20261121-005/meta.json" in c[-1])
     assert meta["title"] == "題"
+    # チャンネルごとの置き場所（data/<ch>/<id>）と、タブの名前
+    assert any("data/shortshort/20261121-005/video.mp4.part" in c for c in remote_cmds)
+    label = next(json.loads(i) for c, i in fake.calls if "data/shortshort/channel.json" in c[-1])
+    assert label == {"id": "shortshort", "name": "shortshort"}
+    list_cmd = next(c for c, i in fake.calls if i == share.REMOTE_LIST.encode("utf-8"))
+    assert list_cmd[-3:] == [SHARE["remote_dir"], "shortshort", share.LEGACY_CHANNEL]
+    remove_cmd = next(c for c, _ in fake.calls if c[-1] == "20261120-001")
+    assert remove_cmd[-3:-1] == [SHARE["remote_dir"], "shortshort"]
+
+
+def test_sync_uses_label_as_tab_name(tmp_path):
+    project = make_project(tmp_path, ch="cooking")
+    project.config["share"]["label"] = "へんてこ食堂"
+    ready(project, "20261128-002")
+    fake = FakeSsh({})
+    share.sync(project, MORNING, run=fake)
+    label = next(json.loads(i) for c, i in fake.calls if "data/cooking/channel.json" in c[-1])
+    assert label == {"id": "cooking", "name": "へんてこ食堂"}
+    assert any("data/cooking/20261128-002/video.mp4.part" in c[-1] for c, _ in fake.calls)
+
+
+def test_remote_list_moves_old_layout_into_legacy_channel(tmp_path):
+    # チャンネルに分ける前の data/<id>/ は、data/shortshort/<id>/ に移ってから一覧になる
+    data = tmp_path / "home" / "share" / "data"
+    (data / "20261121-004").mkdir(parents=True)
+    (data / "20261121-004" / "video.mp4").write_bytes(b"xyz")
+    (data / "cooking").mkdir()
+    env = {**__import__("os").environ, "HOME": str(tmp_path / "home"), "USERPROFILE": str(tmp_path / "home")}
+    out = subprocess.run([__import__("sys").executable, "-", "share", "shortshort", "shortshort"],
+                         input=share.REMOTE_LIST.encode("utf-8"), capture_output=True, env=env, check=True)
+    assert json.loads(out.stdout) == {"20261121-004": {"size": 3, "mark": None}}
+    assert (data / "shortshort" / "20261121-004" / "video.mp4").exists()
+    assert not (data / "20261121-004").exists()
+    assert (data / "cooking").is_dir()   # チャンネルのフォルダは動かさない
 
 
 def history(project, state, sid):
@@ -171,10 +207,22 @@ def test_parse_range():
 
 
 def test_render_page_escapes_text():
-    page = server.render_page([{"id": "a", "title": "<b>題</b>", "description": "説明", "tags": [],
-                                "publish_at": "", "mark": None, "size_mb": 1.0}])
+    page = server.render_page([{"id": "ch", "name": "ch", "items": [
+        {"id": "a", "title": "<b>題</b>", "description": "説明", "tags": [], "publish_at": "", "mark": None, "size_mb": 1.0}]}])
     assert "&lt;b&gt;題&lt;/b&gt;" in page
     assert "<b>題</b>" not in page
+
+
+def test_render_page_has_tab_per_channel():
+    item = {"id": "a", "title": "題", "description": "", "tags": [], "publish_at": "", "mark": None, "size_mb": 1.0}
+    chs = [{"id": "cooking", "name": "へんてこ食堂", "items": [item]},
+           {"id": "shortshort", "name": "ショートショートの世界へ", "items": [item, dict(item, id="b")]}]
+    page = server.render_page(chs, "shortshort")
+    assert 'href="?ch=cooking">へんてこ食堂<span class="n">1</span>' in page
+    assert 'class="tab on" href="?ch=shortshort"' in page
+    assert "v/shortshort/b.mp4" in page and "v/cooking/a.mp4" not in page
+    # 選んでいなければ、投稿待ちのある最初のチャンネル
+    assert "v/cooking/a.mp4" in server.render_page(chs)
 
 
 def test_validate_mark():
@@ -193,8 +241,11 @@ def test_validate_mark():
 
 @pytest.fixture
 def running(tmp_path):
-    d = tmp_path / "data" / "20261121-004"
+    d = tmp_path / "data" / "shortshort" / "20261121-004"
     d.mkdir(parents=True)
+    (tmp_path / "data" / "shortshort" / "channel.json").write_text(
+        json.dumps({"id": "shortshort", "name": "ショートショートの世界へ"}), encoding="utf-8")
+    (tmp_path / "data" / "cooking").mkdir()
     (d / "video.mp4").write_bytes(bytes(range(100)))
     (d / "meta.json").write_text(json.dumps({"title": "外れない天気予報", "description": "説明",
                                              "tags": ["朗読"], "publish_at": ""}), encoding="utf-8")
@@ -208,19 +259,22 @@ def running(tmp_path):
 def test_server_lists_and_streams_ranges(running):
     base, _ = running
     page = urllib.request.urlopen(base + "/").read().decode("utf-8")
-    assert "外れない天気予報" in page and "v/20261121-004.mp4" in page
-    req = urllib.request.Request(base + "/v/20261121-004.mp4", headers={"Range": "bytes=10-19"})
+    assert "外れない天気予報" in page and "v/shortshort/20261121-004.mp4" in page
+    assert "ショートショートの世界へ" in page and '?ch=cooking">cooking' in page
+    empty = urllib.request.urlopen(base + "/?ch=cooking").read().decode("utf-8")
+    assert "投稿待ちの動画はありません" in empty
+    req = urllib.request.Request(base + "/v/shortshort/20261121-004.mp4", headers={"Range": "bytes=10-19"})
     with urllib.request.urlopen(req) as r:
         assert r.status == 206
         assert r.headers["Content-Range"] == "bytes 10-19/100"
         assert r.read() == bytes(range(10, 20))
-    with urllib.request.urlopen(base + "/dl/20261121-004.mp4") as r:
+    with urllib.request.urlopen(base + "/dl/shortshort/20261121-004.mp4") as r:
         assert "attachment" in r.headers["Content-Disposition"]
         assert len(r.read()) == 100
 
 
 def post_mark(base, body):
-    req = urllib.request.Request(base + "/api/mark/20261121-004", method="POST",
+    req = urllib.request.Request(base + "/api/mark/shortshort/20261121-004", method="POST",
                                  data=json.dumps(body, ensure_ascii=False).encode("utf-8"),
                                  headers={"Content-Type": "application/json"})
     return urllib.request.urlopen(req)

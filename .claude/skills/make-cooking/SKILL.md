@@ -81,5 +81,5 @@ scripts/three/kit/      舞台の共通の部品（core・kitchen・people・roo
 ## 6. 動画CHECK のあと・投稿
 
 - OK・ボツ・投稿は review-and-post スキル。ボツは、ユーザーの言葉から理由と改善案を残し、channel.md の「型の試作」にも反応を書き足す（次の型選びに使う）。
-- タブレットへの受け渡し（`share`）は cooking ではまだ使えない（shortshort と受け渡し先が同じで、消し合うため。config に理由）。
+- タブレットへの受け渡し：`py -m ai_shorts -c cooking share` → 8040 の Web アプリの「へんてこ食堂」タブ（D-039）。
 - YouTube への `upload` は、cooking の YouTube チャンネルを作り、`secrets/` に認証を置き、`youtube-login` してから（runbook 3-6）。チャンネル名が決まったら channel.md の基本情報を埋める。

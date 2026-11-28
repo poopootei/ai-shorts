@@ -155,8 +155,8 @@ Claude Code で作業するときは、`.claude/skills/` のスキル（下の�
 手で上げるとき：YouTube Studio で `upload/<id>.mp4` を上げ、説明欄に `upload/<id>.txt` を貼る。そのあと 3-7 で記録する。
 
 タブレットから上げるとき（D-016）：
-1. `.venv\Scripts\python -m ai_shorts -c <ch> share` で `upload/` を MiniPC に送る（初回と `share_app/server.py` を変えたときは `--install` を付ける）。
-2. タブレットのブラウザで `share.url`（http://192.168.1.7:8040/）を開く。「動画を保存」で mp4 を保存し、YouTube アプリで上げる。タイトル・説明文は「コピー」で貼る。予約の日時の目安も出る（`youtube:` の設定があるとき）。
+1. `.venv\Scripts\python -m ai_shorts -c <ch> share` で `upload/` を MiniPC に送る（初回と `share_app/server.py` を変えたときは `--install` を付ける）。チャンネルごとに `data/<ch>/` に置くので、どのチャンネルの share も、ほかのチャンネルの受け渡しを消さない（D-039）。
+2. タブレットのブラウザで `share.url`（http://192.168.1.7:8040/）を開く。上のタブでチャンネルを選ぶ（タブの名前は config の `share.label`。`?ch=<ch>` で直接開ける）。「動画を保存」で mp4 を保存し、YouTube アプリで上げる。タイトル・説明文は「コピー」で貼る。予約の日時の目安も出る（`youtube:` の設定があるとき）。
 3. 上げたら「投稿した」で公開日（予約なら公開される日）と URL を送る。見てやめるなら「ボツ」で理由・改善案・作り直すか物語ごとかを送る。次の `share` がこのPCの記録にして（`posted` / `reject-video` と同じ）、MiniPC から消す。`share` までは「取り消す」で戻せる。
    - ボツで改善案が空なら記録されず、`share` が「要対応」と出す。改善案を決めて `reject-video` で記録する。
    - 記録が増えるので、`share` のあとはコミットする。

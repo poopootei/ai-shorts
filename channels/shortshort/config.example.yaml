@@ -121,6 +121,7 @@ youtube:
 
 # タブレットへの受け渡し（python -m ai_shorts share、D-016）。MiniPC で share_app/server.py が動く（LAN 専用）
 share:
+  label: ショートショートの世界へ   # 受け渡しの Web アプリのタブの名前（D-039）
   host: lenovo                          # ssh の接続先（~/.ssh/config の Host 名）
   remote_dir: projects/ai-shorts-share  # MiniPC のホームからの場所（server.py と data/ を置く）
   port: 8040

@@ -346,5 +346,11 @@
 - 物語ごとの 3D の舞台は、`scripts/three/{id}.js` から `channels/<ch>/scenes/{id}.js` に移した（物語・動画と同じくチャンネルのもの。共通の部品は `scripts/three/kit/` のまま）。`render_three.py` は、`/scene/{id}.js` をチャンネルの `scenes/` から先に探す。
 - 物語 JSON に `description`（説明文に足す文）を足した。架空の材料の断り書きに使う。
 - コマを並べて見る `scripts/contact_sheet.py` を足した（下見の静止画、書き出した動画）。
-- 料理のチャンネルの `share` は止めた。shortshort と受け渡し先（MiniPC の remote_dir・port・サービス名）が同じで、料理で share すると shortshort の受け渡しを消すため。使うときは分けてから。
+- 料理のチャンネルの `share` は止めた。shortshort と受け渡し先（MiniPC の remote_dir・port・サービス名）が同じで、料理で share すると shortshort の受け渡しを消すため。→ D-039 でチャンネルごとに分けて戻した。
+
+## D-039 2026-11-28 受け渡しの Web アプリ（8040）をチャンネルごとのタブにする
+- ユーザーの希望：8040 の Web アプリで、チャンネルごとのタブから両方のチャンネルを管理したい。
+- MiniPC の置き場所を `data/<id>/` から `data/<ch>/<id>/` に分けた。サーバー（ポート・サービス・remote_dir）は1つのまま、どのチャンネルの `share` も自分の `data/<ch>/` だけを送る・消す。これで料理の share が shortshort の受け渡しを消さない（D-038 で止めていた料理の share を戻した）。
+- タブの名前は config の `share.label`（`data/<ch>/channel.json` に送る）。ページは `/?ch=<ch>`。動画は `/v/<ch>/<id>.mp4`、印は `/api/mark/<ch>/<id>`。
+- 分ける前の `data/<id>/` は、次の `share` が `data/shortshort/<id>/` へ移す（それまでの受け渡しは shortshort のものだけだった）。タブレットの印（mark.json）もそのまま移る。
 

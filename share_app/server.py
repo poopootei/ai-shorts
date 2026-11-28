@@ -1,14 +1,16 @@
 """投稿待ちの受け渡し（MiniPC で動かす）: タブレットで動画を保存し、タイトル・説明文をコピーする。
 
 Python の標準ライブラリだけで動く（MiniPC に何も入れなくてよい）。LAN 専用。
-データは --data のディレクトリに、このPCの `python -m ai_shorts share` が置く:
+データは --data のディレクトリに、このPCの `python -m ai_shorts -c <ch> share` がチャンネルごとに置く。
+ページはチャンネルごとのタブで見せる（/?ch=<ch>）。
 
-    data/<id>/video.mp4
-    data/<id>/meta.json   {"id", "title", "description", "tags", "publish_at", "voice"}
-    data/<id>/mark.json   タブレットで「投稿した」「ボツ」を送ると作られる（取り消すと消える）
+    data/<ch>/channel.json      {"id", "name"}（タブの名前）
+    data/<ch>/<id>/video.mp4
+    data/<ch>/<id>/meta.json    {"id", "title", "description", "tags", "publish_at", "voice"}
+    data/<ch>/<id>/mark.json    タブレットで「投稿した」「ボツ」を送ると作られる（取り消すと消える）
         {"action": "posted", "date": "YYYY-MM-DD", "url": "..."}
         {"action": "rejected", "reason": "...", "idea": "...", "remake": true}
-    次の `share` が mark.json を posted / reject-video の記録にして、data/<id> ごと消す。
+    次の `share` が mark.json を posted / reject-video の記録にして、data/<ch>/<id> ごと消す。
 
     python3 server.py --port 8040 --data ~/projects/ai-shorts-share/data
 """
@@ -60,6 +62,19 @@ def load_items(data: Path) -> list[dict]:
     return items
 
 
+def load_channels(data: Path) -> list[dict]:
+    """data/<ch>/ ごとの {"id", "name", "items"}。チャンネルに分ける前の data/<id>/（video.mp4 がある）は数えない
+    （次の share が data/<ch>/ に移す）。"""
+    out = []
+    for d in sorted(p for p in data.iterdir() if p.is_dir() and ID_RE.fullmatch(p.name)) if data.exists() else []:
+        if (d / "video.mp4").exists() or (d / "meta.json").exists():
+            continue
+        info = d / "channel.json"
+        name = json.loads(info.read_text(encoding="utf-8")).get("name") if info.exists() else None
+        out.append({"id": d.name, "name": name or d.name, "items": load_items(d)})
+    return out
+
+
 def _copy_block(label: str, text: str, key: str, rows: int) -> str:
     return (f'<div class="field"><div class="label"><span>{label}</span>'
             f'<button type="button" class="copy" data-target="{key}">コピー</button></div>'
@@ -74,20 +89,21 @@ def mark_label(mark: dict | None) -> str:
     return "ボツ（作り直す）" if mark.get("remake") else "ボツ（物語ごと）"
 
 
-def _forms(i: str, publish_date: str) -> str:
+def _forms(i: str, publish_date: str, key: str) -> str:
+    """i は要素の id に使う名前（<ch>-<id>）、key は URL の名前（<ch>/<id>）。"""
     return f"""
   <div class="row">
     <button type="button" class="btn sub" data-open="p-{i}">投稿した</button>
     <button type="button" class="btn sub" data-open="r-{i}">ボツ</button>
   </div>
-  <form class="mark" id="p-{i}" data-id="{i}" data-action="posted" hidden>
+  <form class="mark" id="p-{i}" data-id="{key}" data-action="posted" hidden>
     <label>公開日（予約なら公開される日）<input type="date" name="date" required
       value="{html.escape(publish_date)}" data-default-today="{'0' if publish_date else '1'}"></label>
     <label>URL（あれば）<input type="url" name="url" placeholder="https://youtube.com/shorts/..."></label>
     <div class="row"><button class="btn">投稿したと記録する</button>
       <button type="button" class="btn sub" data-close="p-{i}">やめる</button></div>
   </form>
-  <form class="mark" id="r-{i}" data-id="{i}" data-action="rejected" hidden>
+  <form class="mark" id="r-{i}" data-id="{key}" data-action="rejected" hidden>
     <label>理由（何がだめだったか）<textarea name="reason" rows="2" required></textarea></label>
     <label>改善案（次にどうするか。空なら Claude が案を出す）<textarea name="idea" rows="2"></textarea></label>
     <div class="choice">
@@ -98,7 +114,7 @@ def _forms(i: str, publish_date: str) -> str:
   </form>"""
 
 
-def _mark_summary(i: str, mark: dict) -> str:
+def _mark_summary(key: str, mark: dict) -> str:
     if mark.get("action") == "posted":
         detail = html.escape(mark.get("url") or "URL なし")
     else:
@@ -106,13 +122,22 @@ def _mark_summary(i: str, mark: dict) -> str:
                   f"改善案：{html.escape(mark.get('idea') or '（空。Claude が案を出す）')}")
     return f"""
   <div class="summary">{detail}<div class="note">次の share でこのPCに記録され、ここから消えます。</div></div>
-  <div class="row"><button type="button" class="btn sub" data-clear="{i}">取り消す</button></div>"""
+  <div class="row"><button type="button" class="btn sub" data-clear="{key}">取り消す</button></div>"""
 
 
-def render_page(items: list[dict]) -> str:
+def render_page(channels: list[dict], current: str = "") -> str:
+    """チャンネルごとのタブと、選んだチャンネル（current。なければ投稿待ちのある最初のもの）の投稿待ち。"""
+    cur = next((c for c in channels if c["id"] == current), None) \
+        or next((c for c in channels if c["items"]), None) or (channels[0] if channels else None)
+    tabs = "".join(
+        f'<a class="tab{" on" if c is cur else ""}" href="?ch={html.escape(c["id"])}">{html.escape(c["name"])}'
+        f'<span class="n">{len(c["items"])}</span></a>' for c in channels)
+    ch = cur["id"] if cur else ""
+    items = cur["items"] if cur else []
     cards = []
     for it in items:
-        i = html.escape(it["id"])
+        i = html.escape(f'{ch}-{it["id"]}')
+        key = html.escape(f'{ch}/{it["id"]}')
         mark = it.get("mark")
         when = ""
         if it.get("publish_at"):
@@ -122,26 +147,28 @@ def render_page(items: list[dict]) -> str:
         state = "" if not mark else (" posted" if mark.get("action") == "posted" else " rejected")
         cards.append(f"""
 <section class="card{state}" id="c-{i}">
-  <div class="head"><span class="id">{i}</span>
+  <div class="head"><span class="id">{html.escape(it["id"])}</span>
     <span class="badge">{html.escape(mark_label(mark))}</span></div>
-  <video src="v/{i}.mp4" controls playsinline preload="metadata"></video>
+  <video src="v/{key}.mp4" controls playsinline preload="metadata"></video>
   <div class="row">
-    <a class="btn" href="dl/{i}.mp4" download="{i}.mp4">動画を保存（{it['size_mb']} MB）</a>
+    <a class="btn" href="dl/{key}.mp4" download="{html.escape(it["id"])}.mp4">動画を保存（{it['size_mb']} MB）</a>
   </div>
   {when}
-  {_mark_summary(i, mark) if mark else _forms(i, publish_date)}
+  {_mark_summary(key, mark) if mark else _forms(i, publish_date, key)}
   {_copy_block('タイトル', it.get('title', ''), f't-{i}', 1)}
   {_copy_block('説明文', it.get('description', ''), f'd-{i}', 8)}
   {_copy_block('タグ', tags, f'g-{i}', 1) if tags else ''}
 </section>""")
     body = "".join(cards) or '<p class="empty">投稿待ちの動画はありません。</p>'
-    return PAGE.replace("{{CARDS}}", body).replace("{{COUNT}}", str(len(items)))
+    title = html.escape(cur["name"]) if cur else "投稿待ち"
+    return (PAGE.replace("{{TABS}}", tabs).replace("{{TITLE}}", title)
+            .replace("{{CARDS}}", body).replace("{{COUNT}}", str(len(items))))
 
 
 PAGE = """<!doctype html>
 <html lang="ja"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>投稿待ち</title>
+<title>投稿待ち：{{TITLE}}</title>
 <style>
 :root { --bg:#f6f5f2; --card:#fff; --fg:#222; --muted:#777; --line:#ddd; --accent:#c0392b; --ok:#2e7d32; }
 @media (prefers-color-scheme: dark) {
@@ -149,6 +176,11 @@ PAGE = """<!doctype html>
 * { box-sizing:border-box; }
 body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.6 system-ui, sans-serif; }
 header { padding:16px; display:flex; justify-content:space-between; align-items:baseline; }
+nav { display:flex; gap:8px; padding:0 16px 12px; overflow-x:auto; }
+.tab { padding:8px 14px; border-radius:99px; border:1px solid var(--line); color:var(--fg); text-decoration:none;
+  white-space:nowrap; background:var(--card); }
+.tab.on { background:var(--accent); border-color:var(--accent); color:#fff; }
+.tab .n { margin-left:6px; font-size:13px; opacity:.8; }
 h1 { font-size:20px; margin:0; }
 main { padding:0 16px 32px; display:grid; gap:16px; grid-template-columns:repeat(auto-fill, minmax(320px, 1fr)); }
 .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:12px; }
@@ -180,7 +212,8 @@ textarea { width:100%; margin-top:4px; padding:8px; border:1px solid var(--line)
 .empty { color:var(--muted); }
 </style></head>
 <body>
-<header><h1>投稿待ち</h1><span class="id">{{COUNT}} 本</span></header>
+<header><h1>投稿待ち：{{TITLE}}</h1><span class="id">{{COUNT}} 本</span></header>
+<nav>{{TABS}}</nav>
 <main>{{CARDS}}</main>
 <script>
 function copyText(el) {
@@ -243,8 +276,8 @@ class Handler(BaseHTTPRequestHandler):
         if self.command != "HEAD":
             self.wfile.write(body)
 
-    def _video(self, story_id: str, download: bool) -> None:
-        path = self.data / story_id / "video.mp4"
+    def _video(self, ch: str, story_id: str, download: bool) -> None:
+        path = self.data / ch / story_id / "video.mp4"
         if not path.exists():
             return self._send(404, b"not found", "text/plain")
         size = path.stat().st_size
@@ -275,19 +308,21 @@ class Handler(BaseHTTPRequestHandler):
                 pass  # 再生位置を飛ばすとブラウザが途中で切る
 
     def do_GET(self) -> None:
-        path = self.path.split("?", 1)[0]
+        path, _, query = self.path.partition("?")
         if path == "/":
-            return self._send(200, render_page(load_items(self.data)).encode("utf-8"), "text/html; charset=utf-8")
-        m = re.fullmatch(r"/(v|dl)/([A-Za-z0-9_-]+)\.mp4", path)
+            ch = next((v for k, v in (p.partition("=")[::2] for p in query.split("&")) if k == "ch"), "")
+            page = render_page(load_channels(self.data), ch if ID_RE.fullmatch(ch or "") else "")
+            return self._send(200, page.encode("utf-8"), "text/html; charset=utf-8")
+        m = re.fullmatch(r"/(v|dl)/([A-Za-z0-9_-]+)/([A-Za-z0-9_-]+)\.mp4", path)
         if m:
-            return self._video(m[2], download=m[1] == "dl")
+            return self._video(m[2], m[3], download=m[1] == "dl")
         self._send(404, b"not found", "text/plain")
 
     do_HEAD = do_GET
 
     def do_POST(self) -> None:
-        m = re.fullmatch(r"/api/mark/([A-Za-z0-9_-]+)", self.path)
-        d = self.data / m[1] if m else None
+        m = re.fullmatch(r"/api/mark/([A-Za-z0-9_-]+)/([A-Za-z0-9_-]+)", self.path)
+        d = self.data / m[1] / m[2] if m else None
         if not d or not d.is_dir():
             return self._send(404, b"not found", "text/plain")
         length = int(self.headers.get("Content-Length") or 0)
