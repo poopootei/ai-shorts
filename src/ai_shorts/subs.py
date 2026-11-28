@@ -38,6 +38,8 @@ ONE_WORDS = ("ため息", "ひと息", "ひと言", "ひと口", "ひと晩", "�
 CONTINUATIVE = "いきしちひびみりぎじえけせねべめれげ"
 # 長いひらがなの続きを字数で切るときは、この字の後を選ぶ（前の組ほど優先。「やって｜くるでしょう」「おいしく｜ありません」）。
 SPLIT_AFTER_TIERS = ("てを", "にがはとも", "で", "く")
+# 2字の助詞。SPLIT_AFTER_TIERS の2番目の組と同じ順で選ぶ（「うっとりするほど｜きれいな」）
+SPLIT_AFTER_WORDS = ("ほど", "けど", "など")
 # 助詞も漢字→ひらがなの切れ目もないときに、字数で切る前に選ぶ字（「みなさん｜そうなります」）。
 SPLIT_AFTER_LAST = "ん"
 DETERMINERS = ("この", "その", "あの", "どの")
@@ -81,12 +83,16 @@ def _split_long(a: str, max_chars: int) -> list[str]:
     """
     result: list[str] = []
     while len(a) > max_chars:
-        ks = [k for k in range(1, max_chars + 1) if a[k] not in NO_LINE_START]
+        # 「っ」＋1字＋「り」は一語（うっとり・ぴったり）。「と」「た」の後で切らない
+        # ただし「って」の後は切ってよい（待って｜りんごを）
+        ks = [k for k in range(1, max_chars + 1) if a[k] not in NO_LINE_START
+              and not (a[k] == "り" and k >= 2 and a[k - 2] == "っ" and a[k - 1] != "て")]
         roomy = [k for k in ks if len(a[k:].rstrip(BREAK_AFTER)) > 2]
         cands = roomy or ks
         k = 0
-        for tier in SPLIT_AFTER_TIERS:
-            good = [k for k in cands if k >= 2 and a[k - 1] in tier and _is_hiragana(a[k])]
+        for n, tier in enumerate(SPLIT_AFTER_TIERS):
+            good = [k for k in cands if k >= 2 and _is_hiragana(a[k])
+                    and (a[k - 1] in tier or (n == 1 and a[k - 2:k] in SPLIT_AFTER_WORDS))]
             if good:
                 k = max(good)
                 break

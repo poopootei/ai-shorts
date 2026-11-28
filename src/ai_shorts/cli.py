@@ -46,9 +46,11 @@ def build_parser() -> argparse.ArgumentParser:
     sub.add_parser("status", help="物語と動画の状態の一覧")
     sub.add_parser("ideas", help="これまでのボツの理由と改善案")
 
-    p = sub.add_parser("approve-video", help="動画CHECK合格：ready/ → upload/（投稿待ち）")
+    p = sub.add_parser("approve-video",
+                       help="動画CHECK合格：ready/ → upload/。youtube.auto_upload が true なら続けて予約投稿する")
     p.add_argument("ids", nargs="+")
     p.add_argument("--note", default="", help="ユーザーのコメント")
+    p.add_argument("--no-upload", action="store_true", help="youtube.auto_upload が true でも予約投稿しない")
 
     p = sub.add_parser("reject-video", help="動画CHECKでボツ：ready/ → rejected/")
     p.add_argument("id")
@@ -154,6 +156,29 @@ def print_ideas(project: Project) -> None:
             print(f"    改善案: {r.idea}")
 
 
+def approve_videos(project: Project, ids: list[str], note: str, *, auto_upload: bool | None = None,
+                   uploader: upload.Uploader | None = None) -> int:
+    """動画CHECK合格を記録し、youtube.auto_upload が true なら続けて予約投稿する（D-037）。"""
+    for story_id in ids:
+        library.approve_video(project, story_id, note)
+        print(f"動画CHECK合格 → upload/{story_id}.mp4（投稿待ち）")
+    if auto_upload is None:
+        auto_upload = bool(project.get("youtube.auto_upload", False))
+    if not auto_upload:
+        return 0
+    try:
+        upload.run(project, ids, uploader=uploader)
+    except AiShortsError as e:
+        # 動画CHECK の記録は残っている。上げられなかったものは upload/ にある
+        print(f"エラー: 予約投稿できませんでした: {e}", file=sys.stderr)
+        left = [i for i in ids if (project.root / "upload" / f"{i}.mp4").exists()]
+        if left:
+            print(f"動画CHECK合格は記録済みです。直したら `upload {' '.join(left)}` で上げてください。",
+                  file=sys.stderr)
+        return 1
+    return 0
+
+
 def run_upload(project: Project, args: argparse.Namespace) -> None:
     if args.all == bool(args.ids):
         raise AiShortsError("id を並べるか、--all を付けてください（どちらか一方）。")
@@ -178,9 +203,7 @@ def main(argv: list[str] | None = None) -> int:
         elif args.stage == "ideas":
             print_ideas(project)
         elif args.stage == "approve-video":
-            for story_id in args.ids:
-                library.approve_video(project, story_id, args.note)
-                print(f"動画CHECK合格 → upload/{story_id}.mp4（投稿待ち）")
+            return approve_videos(project, args.ids, args.note, auto_upload=False if args.no_upload else None)
         elif args.stage == "reject-video":
             moved = library.reject_video(project, args.id, args.reason, args.idea, remake=args.remake)
             video = next(p for p in moved if p.suffix == ".mp4")

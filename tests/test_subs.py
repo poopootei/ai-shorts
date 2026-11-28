@@ -64,6 +64,17 @@ def test_atoms_particle_split_does_not_leave_tiny_tail():
     assert atoms("半年先までうまっている", 10) == ["半年先まで", "うまっている"]
 
 
+def test_atoms_do_not_split_mimetic_word_with_small_tsu():
+    # 「うっと｜りするほど」にしない。2字の助詞「ほど」の後で切る
+    assert atoms("うっとりするほどきれいな", 10) == ["うっとりするほど", "きれいな"]
+    assert atoms("ぴったりあわさりました", 10)[0] != "ぴった"
+
+
+def test_atoms_break_after_tte_before_ri():
+    # 「って」の後の「り」は次の語の頭なので、そこで切れてよい
+    assert atoms("まってりんごりんごです", 10) == ["まって", "りんごりんごです"]
+
+
 def test_atoms_split_long_hiragana_after_n_before_hard_split():
     # 助詞がないときは「ん」の後で切る（みなさんそうな｜ります」にしない）
     assert atoms("みなさんそうなります」", 10) == ["みなさん", "そうなります」"]

@@ -38,7 +38,7 @@ Claude Code セッション内で生成する（API は使わない）。書き�
 
 ## 1. 音声（tts）
 
-- 声は `config.yaml` の `voices` から、物語 JSON の `"voice"`（なければ `tts.default_voice`）で選ぶ。エンジンは COEIROINK（`/v1/estimate_prosody` → `/v1/synthesis`）か、VOICEVOX 互換の API（AivisSpeech・VOICEVOX：`audio_query` → `synthesis`）。どちらも `voices.py` で同じ形にそろえている。
+- 声は `config.yaml` の `voices` から、物語 JSON の `"voice"`（なければ `tts.default_voice`）で選ぶ。エンジンは COEIROINK（`/v1/estimate_prosody` → `/v1/synthesis`）か、VOICEVOX 互換の API（VOICEVOX：`audio_query` → `synthesis`。AivisSpeech も同じ API だが使わない。D-036）。どちらも `voices.py` で同じ形にそろえている。
 - 使った声とクレジットは `timing.json` の `voice` / `credit` に残し、render（画面の表記）と qa（説明文）はそこから読む。
 - 設定：`speaker_id`、`speed`（初期値 0.92）、`pause_between_sentences`（0.5秒）、`pre/post_silence`（各1.0秒）。
 - 文ごとに合成してつなぐと、文の間の無音を制御しやすい。

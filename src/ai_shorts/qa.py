@@ -36,15 +36,18 @@ _LABELS = {
 }
 
 
-# 表記の義務がないライセンス。背景画像がこれだけなら、説明文に書かない（D-035）
-NO_ATTRIBUTION = {"CC0", "PDM"}
+# 表記の義務がないライセンスの既定値。config の qa.no_attribution_licenses で変えられる（D-035）
+DEFAULT_NO_ATTRIBUTION = ("CC0", "PDM")
 
 
 def describe(story: Story, credit: str, images: dict | None, lang: str = "ja",
-             visual: dict | None = None) -> str:
+             visual: dict | None = None, no_attribution=DEFAULT_NO_ATTRIBUTION) -> str:
     """投稿の説明文。クレジットは、書かないと支払いが要るものや規約で表記が必須のものだけ書く（D-035）。
-    credit は声のクレジット（表記が任意の声なら空）。visual（work/{id}/visual.json）は credit があるときだけ書く
-    （Blender・自前や CC0 の人形は書かない）。背景画像は CC0 / PDM 以外のものだけ書く。"""
+    credit は声のクレジット（表記が任意の声なら空）。
+    visual（work/{id}/visual.json）の credit は credit_required: true のときだけ書く
+    （D-035 より前の visual.json には「3D（Blender）」が入っているが、表記の義務がないので書かない）。
+    3D の映像を採用したときは背景画像を使っていないので、背景画像の行は書かない。
+    背景画像は no_attribution（CC0 / PDM）以外のライセンスのものだけ書く。"""
     label = _LABELS.get(lang, _LABELS["ja"])
     lines = [story.title, "", story.hook, ""]
     if story.tags:
@@ -53,10 +56,12 @@ def describe(story: Story, credit: str, images: dict | None, lang: str = "ja",
         lines.append(f"{label['source']}{story.source}")
     if credit:
         lines.append(f"{label['voice']}{credit}")
-    if visual and visual.get("credit"):
+    free = {x.upper() for x in no_attribution}
+    if visual and visual.get("credit") and visual.get("credit_required"):
         lines.append(f"{label['visual']}{visual['credit']}")
-    elif images and images.get("images"):
-        need = [i for i in images["images"] if (i.get("license") or "?").upper() not in NO_ATTRIBUTION]
+    is_3d = bool(visual) and visual.get("kind") == "3d"
+    if images and images.get("images") and not is_3d:
+        need = [i for i in images["images"] if (i.get("license") or "?").upper() not in free]
         if need:
             sources = sorted({i.get("source") or "?" for i in need})
             licenses = sorted({(i.get("license") or "?").upper() for i in need})
@@ -168,7 +173,8 @@ def run(project: Project, story_id: str) -> None:
     if story and credit:
         description.write_text(
             describe(story, credit if credit_required else "", images,
-                     lang=project.get("qa.description_lang", "ja"), visual=visual),
+                     lang=project.get("qa.description_lang", "ja"), visual=visual,
+                     no_attribution=project.get("qa.no_attribution_licenses", None) or DEFAULT_NO_ATTRIBUTION),
             encoding="utf-8",
         )
     if credit and not credit_required:

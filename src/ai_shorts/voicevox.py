@@ -9,6 +9,26 @@ import requests
 from .errors import ExternalToolError
 
 
+def query_kana(query: dict[str, Any]) -> str:
+    """audio_query の結果から読みを作る。VOICEVOX の kana と同じ書き方
+    （/ はアクセント句、、は息つぎ、' はアクセント位置、_ は無声化、？ は疑問の上がり調子）。
+
+    VOICEVOX 互換でも kana に元の文をそのまま返すエンジン（AivisSpeech）があったので、モーラから組み立てる。
+    """
+    out = ""
+    phrases = query.get("accent_phrases", [])
+    for n, a in enumerate(phrases):
+        moras = [("_" if m.get("vowel", "") in ("A", "I", "U", "E", "O") else "") + m["text"]
+                 for m in a["moras"]]
+        acc = a.get("accent", 0)
+        if 0 < acc <= len(moras):
+            moras[acc - 1] += "'"
+        out += "".join(moras) + ("？" if a.get("is_interrogative") else "")
+        if n + 1 < len(phrases):
+            out += "、" if a.get("pause_mora") else "/"
+    return out or query.get("kana", "")
+
+
 class VoicevoxClient:
     def __init__(self, url: str, timeout: float = 120.0):
         self.url = url.rstrip("/")

@@ -12,7 +12,7 @@ Python は `.venv\Scripts\python`（以下 `py`）。エンジンが動いてい
 ## 手順
 
 1. 読みを出す：`py scripts/check_story.py -c <ch> <id> --readings`
-   - 物語の声のエンジンで読む。COEIROINK はひらがな、AivisSpeech / VOICEVOX はカタカナ（`'` がアクセント位置。平板も最後のモーラに `'` が付くので、それだけでは誤りではない）。
+   - 物語の声のエンジンで読む。COEIROINK はひらがな、VOICEVOX はカタカナ（`'` がアクセント位置。平板も最後のモーラに `'` が付くので、それだけでは誤りではない）。
    - ユーザーの指摘がある語を探し、ほかにも誤りがないか全文を見る。
 2. 辞書に足す：`assets/tts/user_dict.yaml`
 
@@ -34,4 +34,4 @@ Python は `.venv\Scripts\python`（以下 `py`）。エンジンが動いてい
 ## 知っておくこと
 
 - 読み上げではかぎかっこを外している（エンジンが前後に間を入れるため）。字幕は元の文。
-- COEIROINK は辞書をエンジンに保存しないので、毎回まるごと送っている。AivisSpeech / VOICEVOX はエンジン側の辞書を YAML とそろえる（YAML にない語は消える）。
+- COEIROINK は辞書をエンジンに保存しないので、毎回まるごと送っている。VOICEVOX はエンジン側の辞書を YAML とそろえる（YAML にない語は消える）。

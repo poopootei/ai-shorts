@@ -20,14 +20,14 @@
 ## チャンネル運用
 
 - チャンネルの情報（名前・URL・説明文・クレジットの載せ方・運用の方針）は `channels/<ch>/channel.md` にまとめる。説明文などを変えたら、ここも更新する。
-- Claude は案を作り、記録を残すところまで。YouTube Studio での設定の変更は、ユーザーが手で行う。投稿は、ユーザーが頼んだときに `upload` で予約投稿する（下の 2）。
+- Claude は案を作り、記録を残すところまで。YouTube Studio での設定の変更は、ユーザーが手で行う。投稿は、ユーザーが動画CHECK で OK と言ったら予約投稿する（下の 2）。
 - 声を足したら、チャンネル説明文のクレジットも見直す。
 - 新しいチャンネルの案は docs/channel-ideas.md。始めると決めたら `channels/<ch>/` を作り、上の表に足す。
 
 ## 絶対に守ること
 
 1. **有料APIを使わない。** LLM、TTS、画像生成はすべてローカルか Claude Code セッション内で済ませる。外部へのHTTP通信が必要な新しい依存を足す前に、ユーザーに確認する。
-2. **投稿はユーザーが頼んだときだけ。** 動画CHECK に通った `upload/` の動画を、ユーザーが「投稿して」と言ったときに `python -m ai_shorts -c <ch> upload` で予約投稿する。先に `--dry-run` で公開の予定を見せて了承を得る。定期実行などで勝手に投稿する仕組みは作らない。YouTube Data API で使う権限は `youtube.upload` だけ（docs/decisions.md D-015）。
+2. **投稿はユーザーの OK があったときだけ。** ユーザーが動画CHECK で OK と言った動画を `python -m ai_shorts -c <ch> approve-video <id>` で記録すると、`youtube.auto_upload: true` のチャンネルでは続けて予約投稿される（OK が投稿の了承。公開は2日以上先で、そのあいだにユーザーが Studio で BGM の Content ID を見る。D-037）。それ以外のときは、ユーザーが「投稿して」と言ったら `upload` を `--dry-run` で予定を見せて了承を得てから実行する。動画CHECK を通さずに投稿する仕組みや、定期実行で勝手に投稿する仕組みは作らない。YouTube Data API で使う権限は `youtube.upload` だけ（docs/decisions.md D-015）。
 3. **動画は59秒以下。** Content ID の申し立てが付いた1分超のショートはブロックされる。QA でここを必ず検査する。
 4. **BGM の作曲を Claude がしない。** メロディ・和音・構成はユーザーが決めたもの（MIDI）を使う。Claude が作ってよいのはシンセエンジン（音色、エンベロープ、エフェクト）とレンダリングのコードだけ。生成AI楽曲は TuneCore Japan の Content ID に登録できないため（docs/bgm.md）。
 5. **第三者の音源素材を BGM に入れない。** ループ、サンプルパック、SoundFont、効果音素材は使わない。音は numpy で合成して WAV に直接書き出す。
@@ -74,7 +74,7 @@ Claude Code では、依頼に合うスキル（`.claude/skills/`）を使って
 - **物語 (story)**: 1本分の台本。`channels/<ch>/stories/*/{id}.json`。shortshort では 250〜280字のショートショート、nihongo では1文のレッスン（字数などの決まりは config の `story.*`）
 - **work/{id}/**: 1本分の中間ファイル置き場
 - **ready/**: QA に合格し、動画CHECK（人）を待つもの
-- **upload/**: 動画CHECK に合格し、投稿を待つもの（ユーザーが頼んだら `upload` で予約投稿）
+- **upload/**: 動画CHECK に合格し、投稿を待つもの（auto_upload のチャンネルでは OK のあとすぐ予約投稿されるので、ふつうは残らない）
 - **posted/**: 投稿済みの原本。物語は `stories/posted/`
 - **ボツ**: 物語は `stories/rejected/`、動画は `rejected/{id}-{n}.mp4`。理由と改善案を物語 JSON の `history` に必ず残す
-- **流れ**: 物語（Claude が書いて検査）→ 動画 → 動画CHECK（人）→ 投稿（人が頼んで `upload`）。状態は `python -m ai_shorts -c <ch> status`、改善案は `python -m ai_shorts -c <ch> ideas`（docs/runbook.md 3）
+- **流れ**: 物語（Claude が書いて検査）→ 動画 → 動画CHECK（人）→ 投稿（OK で予約投稿。D-037）。状態は `python -m ai_shorts -c <ch> status`、改善案は `python -m ai_shorts -c <ch> ideas`（docs/runbook.md 3）

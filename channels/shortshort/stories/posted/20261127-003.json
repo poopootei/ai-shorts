@@ -1,0 +1,42 @@
+{
+  "id": "20261127-003",
+  "title": "おまけの多い店",
+  "hook": "ガムのおまけが大きすぎる",
+  "body": "通りの駄菓子屋は、おまけが多すぎることで有名だった。ガムを一つ買うと、あめ玉が三つ。ラムネを買うと、ノートが一冊ついてくる。\nある日、十円のガムを買うと、店主は奥から電子レンジを運んできた。次の日は、たんすだった。私はさすがに怖くなって、しばらく店に近づかなかった。\nひと月後にのぞいてみると、店主は荷物をまとめていた。私に気づくと、にっこりして十円のガムを差し出した。「今日のおまけは、この店です」。店主は旅行かばんを持って、そのまま出ていった。翌朝から私は、ガム一つに何をつければいいか、毎日悩んでいる。",
+  "image_prompts": [
+    "small old japanese candy shop counter with sweets",
+    "microwave oven and wooden chest of drawers",
+    "old shopkeeper with a suitcase leaving a small shop"
+  ],
+  "tags": [
+    "ショートショート",
+    "朗読"
+  ],
+  "voice": "ofutonp",
+  "bgm": "morning_study",
+  "visual": "3d",
+  "approved": true,
+  "notes": "2026-11-27 承認（AivisSpeech の2本（003・005）は読みの一覧が出ないため、音声で確かめる）。ほっこり→ずれ。3D：駄菓子屋の店先ひとつ（店主 old_man、私 young_man）。小物はガムの箱・電子レンジ（箱）・たんす（箱）・旅行かばん。背景の検索語: candy shop / dagashi / suitcase",
+  "history": [
+    {
+      "date": "2026-11-27",
+      "event": "story_approved",
+      "note": "AivisSpeech の2本（003・005）は読みの一覧が出ないため、音声で確かめる"
+    },
+    {
+      "date": "2026-11-27",
+      "event": "video_approved",
+      "note": "動画CHECK OK"
+    },
+    {
+      "date": "2026-11-27",
+      "event": "voice_changed",
+      "note": "aida → ofutonp（AivisSpeech をやめた。D-036）。投稿待ちの動画（upload/）は阿井田 茂の声のまま。作り直すときは ofutonp で"
+    },
+    {
+      "date": "2026-11-27",
+      "event": "posted",
+      "platform": "youtube"
+    }
+  ]
+}

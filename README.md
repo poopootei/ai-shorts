@@ -2,7 +2,7 @@
 
 複数の YouTube チャンネルの運用全般（動画づくりとチャンネルのマネジメント）を扱うリポジトリ。
 
-中心は、AI で書いた物語を音声合成（COEIROINK / AivisSpeech）で読み上げ、縦型ショート動画（YouTube Shorts / Instagram Reels）にするローカル制作パイプライン。コードと素材（声・辞書・フォント・BGM）は共通で、物語・動画・設定はチャンネルごとに `channels/<ch>/` に置く。
+中心は、AI で書いた物語を音声合成（COEIROINK / VOICEVOX）で読み上げ、縦型ショート動画（YouTube Shorts / Instagram Reels）にするローカル制作パイプライン。コードと素材（声・辞書・フォント・BGM）は共通で、物語・動画・設定はチャンネルごとに `channels/<ch>/` に置く。
 
 | `<ch>` | チャンネル | 状態 | 情報 |
 |---|---|---|---|
@@ -33,7 +33,7 @@ Claude Code では `.claude/skills/` のスキル（`make-shorts` ほか）が�
 | `tts_status.py` | エンジンが動いているか・声が入っているか |
 | `voice_samples.py` | 声の聞き比べ用サンプル |
 | `setup_tools.py` | エンジンと声を `tools/` に入れる |
-| `start_tts.ps1` | COEIROINK と AivisSpeech を起動する |
+| `start_tts.ps1` | COEIROINK と VOICEVOX を起動する |
 
 ## 処理の流れ
 
@@ -58,7 +58,7 @@ posted/{id}.mp4           ← 投稿済みの原本。物語は stories/posted/
 
 | 種類 | ツール | 備考 |
 |---|---|---|
-| 音声合成 | COEIROINK（50032）・AivisSpeech Engine（10101） | 声ごとに利用規約とクレジット表記を確認（下の「音声合成エンジン」） |
+| 音声合成 | COEIROINK（50032）・VOICEVOX ENGINE（50021） | 声ごとに利用規約とクレジット表記を確認（下の「音声合成エンジン」） |
 | 画像生成 | ComfyUI（localhost:8188） | RTX 3060 Ti（8GB）。商用利用できるモデルのみ使う |
 | 合成 | ffmpeg | 字幕を焼き込むため libass つきのビルド |
 | フォント | Noto Sans JP・Noto Serif JP・Klee One（OFL） | `assets/fonts/` に置く |
@@ -82,10 +82,10 @@ pytest                               # 単体テスト（音声合成エンジ�
 | エンジン | 置き場所 | 入手先 | 備考 |
 |---|---|---|---|
 | COEIROINK v2.13.0（CPU） | `tools/coeiroink/` | [公式サイト](https://coeiroink.com/download) の Windows CPU 版 zip。中の `.7z.001` を `tar -xf` で展開（同梱の .exe は使わない） | 声は `tools/coeiroink/speaker_info/` に置く。公式キャラはエンジンの `/v1/download_info` の URL から zip を落として展開する。**エンジンは起動時に読んだ声しか使えないので、声を足したら再起動** |
-| AivisSpeech Engine 1.2.0 | `tools/aivisspeech_engine/` | [GitHub Releases](https://github.com/Aivis-Project/AivisSpeech-Engine/releases) の `.7z.001` を `tar -xf` で展開 | 声のモデルと BERT モデル（約 650MB）は `%APPDATA%\AivisSpeech-Engine` に入る。モデルは AivisHub から `/aivm_models/install` で入れる。**`--disable_sentry` で起動する**（エラー情報を外部に送らない） |
-| VOICEVOX ENGINE 0.26.2（CPU） | `tools/voicevox_engine/` | GitHub の `.vvpp`（ZIP） | いまは使っていない（D-011）。`%LOCALAPPDATA%\voicevox-engine` に設定を作る |
+| AivisSpeech Engine 1.2.0（使わない。2026-11-27 に消した。D-036） | `tools/aivisspeech_engine/` | [GitHub Releases](https://github.com/Aivis-Project/AivisSpeech-Engine/releases) の `.7z.001` を `tar -xf` で展開 | 声のモデルと BERT モデル（約 650MB）は `%APPDATA%\AivisSpeech-Engine` に入る。モデルは AivisHub から `/aivm_models/install` で入れる。**`--disable_sentry` で起動する**（エラー情報を外部に送らない） |
+| VOICEVOX ENGINE 0.26.2（CPU） | `tools/voicevox_engine/` | GitHub の `.vvpp`（ZIP） | 四国めたん（D-034）。`%LOCALAPPDATA%\voicevox-engine` に設定を作る |
 
-- 起動：`powershell -ExecutionPolicy Bypass -File scripts\start_tts.ps1`（COEIROINK と AivisSpeech を別ウィンドウで起動）
+- 起動：`powershell -ExecutionPolicy Bypass -File scripts\start_tts.ps1`（COEIROINK と VOICEVOX を別ウィンドウで起動）
 - 完全に消すときは、`tools/` に加えて上の `%APPDATA%` / `%LOCALAPPDATA%` のフォルダも消す。
 - 使う声は `config.yaml` の `voices` に登録し、物語 JSON の `"voice"` で選ぶ（なければ `tts.default_voice`）。`credit` は規約どおりの表記にする（説明文と画面に出る）。
 - 読みやアクセントの修正は `assets/tts/user_dict.yaml` に書く。tts のたびに、使うエンジンへ反映される（COEIROINK にも同じ内容が入る）。

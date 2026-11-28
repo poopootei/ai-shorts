@@ -20,7 +20,7 @@ from ai_shorts.config import add_channel_arg, script_root  # noqa: E402
 
 ROOT = script_root()  # チャンネルのフォルダ（channels/{name}/）。--channel で選ぶ
 
-from ai_shorts import ruby, userdict, voices  # noqa: E402
+from ai_shorts import ruby, userdict, voices, voicevox  # noqa: E402
 from ai_shorts.config import load_project  # noqa: E402
 from ai_shorts.errors import AiShortsError  # noqa: E402
 from ai_shorts.story import VISUALS, split_paragraphs, split_sentences  # noqa: E402
@@ -132,7 +132,7 @@ def check(path: Path, project, readings: bool) -> int:
             if voice.engine_type == "coeiroink":
                 r = client.reading(text)
             else:
-                r = client.audio_query(text, voice.style_id)["kana"]
+                r = voicevox.query_kana(client.audio_query(text, voice.style_id))
             print(f"     {s}\n       → {r}")
             if learner:
                 mismatched += ruby.missing_readings(s, r)

@@ -2,7 +2,7 @@
 
     python scripts/tts_status.py --channel shortshort
 
-止まっているエンジンは scripts/start_tts.ps1 で起動する（COEIROINK と AivisSpeech）。
+止まっているエンジンは scripts/start_tts.ps1 で起動する（COEIROINK と VOICEVOX）。
 """
 
 from __future__ import annotations

@@ -30,22 +30,21 @@ Claude Code で作業するときは、`.claude/skills/` のスキル（下の�
 | 設定 | チャンネルごとに `copy channels\<ch>\config.example.yaml channels\<ch>\config.yaml` | – |
 | ffmpeg | `winget install Gyan.FFmpeg`（libass・drawtext つきの full build） | 約 200MB |
 | COEIROINK | `.venv\Scripts\python scripts\setup_tools.py coeiroink` | 約 592MB（展開後 1.4GB） |
-| AivisSpeech | `.venv\Scripts\python scripts\setup_tools.py aivisspeech` | 約 217MB（＋初回起動時に約 900MB） |
+| VOICEVOX | GitHub（VOICEVOX/voicevox_engine）の Releases から 0.26.2 の Windows CPU 版 `.vvpp` を落とし、ZIP として `tools/voicevox_engine/` に展開（`run.exe` がそこに来るように。README の「音声合成エンジン」） | 展開後 約 2.2GB |
 | エンジン起動 | `powershell -ExecutionPolicy Bypass -File scripts\start_tts.ps1` | – |
 | 声：おふとんP | `.venv\Scripts\python scripts\setup_tools.py coeiroink-voice a60ebf6c-626a-7ce6-5d69-c92bf2a1a1d0` → COEIROINK を再起動 | 1.39GB |
-| 声：阿井田 茂 | `.venv\Scripts\python scripts\setup_tools.py aivis-model 47e53151-a378-46f3-abee-ce13aa07feb1` | 約 250MB |
 | 確認 | `.venv\Scripts\python scripts\tts_status.py` → 全部 OK | – |
 | テスト | `.venv\Scripts\python -m pytest` | – |
 
 - フォント（Noto Sans JP Black・Noto Serif JP Medium・Klee One、どれも OFL）は `assets/fonts/` に入っている（git 管理）。
 - つくよみちゃんは COEIROINK に同梱。
-- エンジンのデータは `tools/` のほか、`%APPDATA%\AivisSpeech-Engine`（モデルと BERT、約 1.6GB）にもできる。完全に消すときはそこも消す。
-- VOICEVOX（`tools/voicevox_engine/`）はいまは使っていない（D-011）。
+- VOICEVOX（`tools/voicevox_engine/`）は四国めたんに使う（D-034）。設定は `%LOCALAPPDATA%\voicevox-engine` にできる。
+- AivisSpeech は使わない（D-036。2026-11-27 にエンジンとモデルを消した）。
 
 ## 2. 作業を始めるとき
 
 1. エンジンを起動する：`powershell -ExecutionPolicy Bypass -File scripts\start_tts.ps1`
-   - Claude Code から起動するときは、バックグラウンドで `tools/coeiroink/engine/engine.exe`（作業フォルダは `tools/coeiroink/engine`）と `tools/aivisspeech_engine/run.exe --host 127.0.0.1 --port 10101 --disable_sentry` を動かす。**セッションが終わると止まる**ので、次の作業のときは起動し直す。
+   - Claude Code から起動するときは、バックグラウンドで `tools/coeiroink/engine/engine.exe`（作業フォルダは `tools/coeiroink/engine`）と `tools/voicevox_engine/run.exe --host 127.0.0.1 --port 50021` を動かす。**セッションが終わると止まる**ので、次の作業のときは起動し直す。
 2. 状態を確かめる：`.venv\Scripts\python scripts\tts_status.py`（止まっている・声がないものは NG）
 
 ## 3. 1本（または数本）作る流れ
@@ -120,20 +119,24 @@ Claude Code で作業するときは、`.claude/skills/` のスキル（下の�
   - 動画は `rejected/<id>-<n>.mp4` に残る（n は何回目のボツか）。`--remake` は物語を approved に残して作り直す。`--drop` は物語ごとボツ。
 
 ### 3-6. 投稿（予約投稿）
-投稿するのは、ユーザーが「投稿して」と言ったときだけ（CLAUDE.md の2、D-015）。
+投稿するのは、ユーザーが動画CHECK で OK したものだけ（CLAUDE.md の2、D-015・D-037）。`youtube.auto_upload: true` のチャンネルでは、`approve-video` が続けて予約投稿する（`--no-upload` で止められる）。
 
 はじめに一度だけ（ユーザーが行う）：
 1. Google Cloud Console でプロジェクトを作り、「YouTube Data API v3」を有効にする。
 2. OAuth 同意画面（Google Auth Platform）を作る。対象は「外部」。公開ステータスを「本番環境」にする（「テスト」のままだとログインが 7 日で切れる）。Google の確認（審査）は申し込まなくてよい。
 3. OAuth クライアント ID を作る（種類は「デスクトップ アプリ」）。JSON をダウンロードして `secrets/youtube_client_secret.json` に置く（`secrets/` は git 管理外）。
-4. `config.example.yaml` の `youtube:` を `config.yaml` にコピーし、公開時刻（`publish_time`）などを決める。
+4. `config.example.yaml` の `youtube:` を `config.yaml` にコピーし、公開時刻（`publish_time`）などを決める（shortshort は 2026-11-27 にコピー済み）。
 5. `.venv\Scripts\python -m pip install -r requirements.txt`
 6. `.venv\Scripts\python -m ai_shorts -c <ch> youtube-login` → ブラウザでチャンネルの Google アカウントを選ぶ。「Google はこのアプリを確認していません」と出たら「詳細」→「（アプリ名）に移動」。`secrets/youtube_token.json` ができる。
 
-投稿するとき：
+OK のあと自動で予約投稿されたとき（auto_upload）：
+- 出力の URL と公開日時をユーザーに伝える。公開は今日から `min_lead_days`（2）日以上先。その日までに Studio で Content ID を見てもらう（下）。
+- 失敗したら（ログイン切れ・通信）、動画CHECK の合格は記録済みで、動画は `upload/` に残る。直してから `upload <id>` で上げる。
+
+「投稿して」と頼まれたとき（auto_upload でないチャンネル、または upload/ に残ったもの）：
 - まず予定を見せる：`.venv\Scripts\python -m ai_shorts -c <ch> upload --all --dry-run`（id を並べてもよい。公開はその順に 1 日 1 本）。外部には何も送らない。
 - 了承をもらったら `--dry-run` を外して実行する。1 本ずつ上げて、`posted` の記録（URL・公開日）まで行う。途中で止まったら、残りは `upload/` に残る（記録したものが二重に上がることはない）。
-- 公開日は、これまでの YouTube の公開日（`stories/posted/` の history）の翌日から。早くても今から `min_lead_minutes` 先の枠。`--start YYYY-MM-DD` で決めてもよい。
+- 公開日は、これまでの YouTube の公開日（`stories/posted/` の history）の翌日から。早くても今から `min_lead_minutes` 先、かつ今日から `min_lead_days` 日先の枠。`--start YYYY-MM-DD` で決めてもよい。
 - 上げたら YouTube Studio で、予約の日時と、ショートとして扱われているかを確かめる。Studio で公開日を変えたら、`stories/posted/<id>.json` の history の date も直す。
 - **BGM の Content ID は公開前に確かめる。** Content ID はアップロードした時点で調べられるので、非公開・予約のままでも結果が出る。API からは読めないので Studio で見る。終わるまでの時間は決まっていないので、公開の1日以上前に上げておく。
   1. Studio →「コンテンツ」→「ショート」タブ → フィルタで「申し立て」。
@@ -166,12 +169,12 @@ Claude Code で作業するときは、`.claude/skills/` のスキル（下の�
 ## 4. 声
 
 - 使える声は `config.yaml` の `voices`。物語 JSON の `"voice"` で選ぶ（なければ `tts.default_voice`）。
-- いまの声（D-011）：`ofutonp`（男性・既定）、`ofutonp_kanashimi`、`tsukuyomi`（女性）、`aida`・`aida_calm`（男性、AivisSpeech）。
-- 聞き比べ：`.venv\Scripts\python scripts\voice_samples.py --id <承認済みの id> --paragraph 2 ofutonp aida coeiroink:21`
+- いまの声（D-011）：`ofutonp`（男性・既定）、`ofutonp_kanashimi`、`ofutonp_yorokobi`、`tsukuyomi`（女性）、`metan`（女性、VOICEVOX。D-034）。AivisSpeech は使わない（D-036）。
+- 聞き比べ：`.venv\Scripts\python scripts\voice_samples.py --id <承認済みの id> --paragraph 2 ofutonp tsukuyomi coeiroink:21`
   - `エンジン名:スタイルID` で未登録の声も試せる。`work/voice_samples/00_all.wav` に順につながる。
 - 声を足す：
-  1. 一覧を見る：`setup_tools.py coeiroink-voices`（COEIROINK 公式）／ AivisHub（`https://hub.aivis-project.com`）
-  2. 規約を確認する（商用利用・クレジット表記）。COEIROINK はキャラのページ、AivisHub はモデルのライセンス（ACML なら商用可・表記任意）。
+  1. 一覧を見る：`setup_tools.py coeiroink-voices`（COEIROINK 公式）／ VOICEVOX はエンジンの `/speakers`（AivisSpeech は使わない。D-036）
+  2. 規約を確認する（商用利用・クレジット表記）。COEIROINK はキャラのページ、VOICEVOX はキャラごとの利用規約。
   3. 大きさを伝えて了承を得てから入れる（1 の表のコマンド）。COEIROINK は入れたら再起動。
   4. `config.yaml` と `config.example.yaml` の `voices` に、`engine`・`style_id`・`credit`（規約どおりの表記）を足す。
   5. `scripts/tts_status.py` で OK を確かめ、`decisions.md` に規約の確認結果を書く。
@@ -206,6 +209,5 @@ Claude Code で作業するときは、`.claude/skills/` のスキル（下の�
 ## 7. 外部とのやりとり
 
 - 有料 API は使わない。外部への通信は、ダウンロード（エンジン・声・フォント）と Openverse の画像検索・取得だけ。
-- AivisSpeech は必ず `--disable_sentry` で起動する（エラー情報の外部送信を切る）。
 - `share` は LAN の MiniPC に ssh で送るだけで、インターネットには出ない（D-016）。
 - アプリ内ブラウザで YouTube Music などを開くと音が鳴ることがある。調べ終わったらタブを閉じる。

@@ -1,0 +1,34 @@
+{
+  "id": "20261127-005",
+  "title": "代筆屋",
+  "hook": "恋文は代筆屋に頼んだ",
+  "body": "私は字も文章も下手なので、恋文は代筆屋に頼んだ。代筆屋の美しい字の手紙は、よく効いた。彼女からの返事も、うっとりするほどきれいな字だった。\nそれから私は、何もかも代筆屋に頼んだ。結婚式のあいさつも、妻の両親へのお礼状も、けんかのあとの謝りの手紙も。妻はいつも、同じようにきれいな字で、すぐに返事をくれた。\n結婚して十年目の朝、テーブルに妻からの手紙が置いてあった。「別れてください」。たった一行だった。震える手で封筒を裏返すと、見慣れた美しい字で、こう書き添えてあった。「代筆料は、ご主人様にご請求いたします」。",
+  "image_prompts": [
+    "handwritten letter with a fountain pen on a desk",
+    "wedding speech paper and envelopes",
+    "envelope on a kitchen table in the morning"
+  ],
+  "tags": [
+    "ショートショート",
+    "朗読"
+  ],
+  "voice": "aida_calm",
+  "bgm": "rain_window",
+  "approved": false,
+  "notes": "2026-11-27 承認（AivisSpeech の2本（003・005）は読みの一覧が出ないため、音声で確かめる）。ブラックユーモア。背景の検索語: handwritten letter / fountain pen / envelope table",
+  "history": [
+    {
+      "date": "2026-11-27",
+      "event": "story_approved",
+      "note": "AivisSpeech の2本（003・005）は読みの一覧が出ないため、音声で確かめる"
+    },
+    {
+      "date": "2026-11-27",
+      "event": "video_rejected",
+      "reason": "「よく効いた」がAIっぽい言い回し。「一行」をイッコウと読んでいた（AivisSpeech の読みが検査で出ず見逃した）",
+      "idea": "「効いた」のような説明の言い回しを避け、手紙の効き目は出来事で見せる（返事が来た、など）。一行は「いちぎょう」とかなで書く（辞書は「一団」の意味の一行まで変えるので入れない）。直すなら revive-story で",
+      "file": "rejected/20261127-005-1.mp4",
+      "next": "ボツ"
+    }
+  ]
+}

@@ -2,6 +2,8 @@
 
 公開は 1 日 1 本、config.yaml の youtube.publish_time（D-015、policy.md の「投稿」）。
 最初の公開日は、これまでの YouTube の公開日（stories/posted/ の history）の翌日。
+ただし今日から youtube.min_lead_days 日より前には入れない（BGM の Content ID を公開前に Studio で見るため。D-037）。
+youtube.auto_upload が true なら、approve-video（動画CHECK OK）のあとにこれを続けて実行する（D-037）。
 --dry-run なら予定を表示するだけで、外部へは何も送らない。
 """
 
@@ -78,11 +80,16 @@ def last_publish_date(project: Project) -> dt.date | None:
 def schedule(project: Project, count: int, now: dt.datetime, start: dt.date | None = None) -> list[dt.datetime]:
     """count 本分の公開日時。1 日 1 本、publish_time に。"""
     tz, at = _tz(project), _publish_time(project)
-    earliest = now.astimezone(tz) + dt.timedelta(minutes=int(project.get("youtube.min_lead_minutes")))
+    local = now.astimezone(tz)
+    earliest = local + dt.timedelta(minutes=int(project.get("youtube.min_lead_minutes")))
+    lead_days = int(project.get("youtube.min_lead_days", 0) or 0)
+    if lead_days > 0:
+        earliest = max(earliest, dt.datetime.combine(local.date() + dt.timedelta(days=lead_days), dt.time(0), tzinfo=tz))
     if start:
         first = dt.datetime.combine(start, at, tzinfo=tz)
         if first < earliest:
-            raise AiShortsError(f"--start {start} の {at:%H:%M} はもう過ぎているか、近すぎます。")
+            raise AiShortsError(f"--start {start} の {at:%H:%M} はもう過ぎているか、近すぎます"
+                                f"（{earliest:%Y-%m-%d %H:%M} より後にしてください）。")
     else:
         last = last_publish_date(project)
         day = max(last + dt.timedelta(days=1), earliest.date()) if last else earliest.date()
@@ -199,4 +206,7 @@ def run(project: Project, ids: list[str], *, start: dt.date | None = None, dry_r
             log(f"{p.id}: 注意 予約公開の日時が付いていません（privacyStatus={status.get('privacyStatus')}）。"
                 "YouTube Studio で公開設定を確かめてください。")
         library.record_post(project, p.id, PLATFORM, url, date=p.publish_at.date().isoformat())
+    if plans:
+        log(f"公開の前に YouTube Studio で、BGM の Content ID の申し立てを確かめてください"
+            f"（最初の公開は {plans[0].publish_at:%Y-%m-%d %H:%M}。docs/runbook.md 3-6）。")
     return plans

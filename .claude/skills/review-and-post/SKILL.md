@@ -25,14 +25,18 @@ stories/rejected（理由・改善案）                     rejected/{id}-{n}.m
 ## 動画CHECK（ユーザーが判断する）
 
 - `ready/<id>.mp4` を SendUserFile で渡し、スマホで見てもらう。**Claude が自分で OK にしない**（人の選別はここだけ。物語CHECK はしない。D-018・docs/policy.md）。物語は見せていないので、話そのものの良し悪しもここで判断してもらう。
-- OK と言われたら：`py -m ai_shorts -c <ch> approve-video <id> [<id> ...] --note "ユーザーのコメント"` → `upload/` に移る（投稿待ち）。続けて `share` で MiniPC に送り、URL を伝える（ユーザーはタブレットから上げている。D-016）。
+- OK と言われたら：`py -m ai_shorts -c <ch> approve-video <id> [<id> ...] --note "ユーザーのコメント"` → `upload/` に移る。
+  - `youtube.auto_upload: true` のチャンネル（shortshort）では、続けて予約投稿まで行う（D-037）。OK が投稿の了承なので、`--dry-run` は挟まない。出力の URL と公開日時を表で伝え、公開日までに Studio で BGM の Content ID を見てもらう（下の「投稿」の 4）。
+  - 予約投稿に失敗したら（ログイン切れ・初回の準備がまだ・通信）、合格の記録は残り動画は `upload/` にある。エラーの文面どおりに直して `upload <id>` で上げる。ユーザーがタブレットから上げたいと言えば `share`。
+  - ユーザーが「OK だけど投稿は待って」と言ったら `--no-upload`。
+  - auto_upload でないチャンネルでは今までどおり `upload/` に残る（投稿待ち）。
 - ボツと言われたら、**理由と改善案をユーザーの言葉から聞き取って**記録する（聞いていなければ1回だけ聞く。改善案は Claude が案を出して確かめてもよい）。
   - 作り直す：`py -m ai_shorts -c <ch> reject-video <id> --reason "..." --idea "..." --remake` → 動画は `rejected/<id>-<n>.mp4`、物語は approved に残る。続けて直して（背景・config・本文）作り直す。本文を変えたら全文を見せて確認をもらう。
   - 物語ごとやめる：`... --drop` → 物語も `stories/rejected/` へ。
 
-## 投稿（ユーザーが「投稿して」と言ったときだけ）
+## 投稿（OK のあとの自動の予約投稿と、「投稿して」と言われたとき）
 
-- 投稿するかどうかはユーザーが決める（CLAUDE.md の決まり 2、D-015）。動画CHECK に通っただけでは上げない。前に了承をもらっていても、投稿のたびに確かめる。
+- 投稿するかどうかはユーザーが決める（CLAUDE.md の決まり 2、D-015・D-037）。auto_upload のチャンネルでは動画CHECK の OK が了承。それ以外（auto_upload でないチャンネル、upload/ に残ったもの）は「投稿して」と言われたときだけ、投稿のたびに下の 1 で確かめる。
 - 手順（初回の準備は `docs/runbook.md` 3-6）：
   1. 予定を見せる：`py -m ai_shorts -c <ch> upload --all --dry-run`（一部だけなら id を並べる。公開はその順に 1 日 1 本）。表で「公開日時・id・タイトル」をまとめ、説明文（`upload/<id>.txt`）も見せて、これで上げてよいか聞く。
   2. 了承されたら `--dry-run` を外して同じ引数で実行する。`posted` の記録（URL・公開日）まで済む。

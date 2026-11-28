@@ -1,0 +1,36 @@
+{
+  "id": "20261127-002",
+  "title": "声の落とし物",
+  "hook": "声をなくした朝",
+  "body": "朝起きると、声が出なかった。喉は痛くないし、熱もない。ただ、声だけがどこかへ行ってしまったようだった。\n昼すぎ、駅の落とし物係から電話があった。「お客様の声が届いています」。急いで駅へ行くと、係員が小さな箱を差し出した。「ずいぶん、おしゃべりな声ですね」。係員は苦笑いした。「ここに来るまでに、あちこちで話してきたようですよ」。\n声を取り戻して家に帰ると、留守番電話が二件入っていた。一件目は部長だった。「君の辞表は、たしかに受け取った」。二件目は、彼女だった。少し泣いているような声で、「はい、喜んで」。",
+  "image_prompts": [
+    "man in bed in the morning holding his throat",
+    "lost and found counter at a train station, small box",
+    "answering machine blinking in a dark apartment"
+  ],
+  "tags": [
+    "ショートショート",
+    "朗読"
+  ],
+  "voice": "ofutonp",
+  "bgm": "pixel_quest",
+  "approved": true,
+  "notes": "2026-11-27 承認（AivisSpeech の2本（003・005）は読みの一覧が出ないため、音声で確かめる）。日常の不思議。背景の検索語: morning bedroom / train station counter / small box / telephone answering machine",
+  "history": [
+    {
+      "date": "2026-11-27",
+      "event": "story_approved",
+      "note": "AivisSpeech の2本（003・005）は読みの一覧が出ないため、音声で確かめる"
+    },
+    {
+      "date": "2026-11-27",
+      "event": "video_approved",
+      "note": "動画CHECK OK"
+    },
+    {
+      "date": "2026-11-27",
+      "event": "posted",
+      "platform": "youtube"
+    }
+  ]
+}

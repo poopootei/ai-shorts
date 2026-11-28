@@ -201,3 +201,58 @@ def test_cli_all_dry_run(project, monkeypatch, capsys):
     out = capsys.readouterr().out
     assert out.index("20261120-001") < out.index("20261120-002")
     assert "2030-01-01 18:00" in out and "2030-01-02 18:00" in out
+
+
+def test_schedule_respects_min_lead_days(project):
+    # 公開の2日以上前に上げる（Content ID を Studio で見るため。D-037）
+    project.config["youtube"]["min_lead_days"] = 2
+    assert upload.schedule(project, 2, MORNING) == [
+        dt.datetime(2026, 11, 22, 18, 0, tzinfo=JST), dt.datetime(2026, 11, 23, 18, 0, tzinfo=JST)]
+    posted_on(project, "20261101-001", "2026-11-25")
+    assert upload.schedule(project, 1, MORNING)[0].date() == dt.date(2026, 11, 26)
+    with pytest.raises(AiShortsError, match="近すぎ"):
+        upload.schedule(project, 1, MORNING, start=dt.date(2026, 11, 21))
+
+
+def put_ready(project, sid):
+    put_story(project, "approved", sid)
+    put_video(project, sid, folder="ready")
+
+
+def test_approve_videos_uploads_when_auto_upload(project, capsys):
+    from ai_shorts.cli import approve_videos
+    project.config["youtube"]["auto_upload"] = True
+    put_ready(project, "20261120-001")
+    fake = FakeUploader()
+    assert approve_videos(project, ["20261120-001"], "OK", uploader=fake) == 0
+    assert len(fake.calls) == 1
+    assert (project.root / "posted" / "20261120-001.mp4").exists()
+    assert "Content ID" in capsys.readouterr().out
+
+
+def test_approve_videos_without_auto_upload_only_moves(project):
+    from ai_shorts.cli import approve_videos
+    put_ready(project, "20261120-001")
+    fake = FakeUploader()
+    assert approve_videos(project, ["20261120-001"], "OK", uploader=fake) == 0
+    assert fake.calls == [] and (project.root / "upload" / "20261120-001.mp4").exists()
+
+
+def test_approve_videos_keeps_approval_when_upload_fails(project, capsys):
+    from ai_shorts.cli import approve_videos
+
+    def broken(video, body, on_progress):
+        raise AiShortsError("ログインが切れています")
+
+    put_ready(project, "20261120-001")
+    assert approve_videos(project, ["20261120-001"], "OK", auto_upload=True, uploader=broken) == 1
+    assert (project.root / "upload" / "20261120-001.mp4").exists()
+    assert "upload 20261120-001" in capsys.readouterr().err
+
+
+def test_cli_approve_video_no_upload(project, monkeypatch):
+    project.config["youtube"]["auto_upload"] = True
+    monkeypatch.setattr("ai_shorts.cli.load_project", lambda **kw: project)
+    put_ready(project, "20261120-001")
+    assert main(["approve-video", "20261120-001", "--no-upload"]) == 0
+    assert (project.root / "upload" / "20261120-001.mp4").exists()

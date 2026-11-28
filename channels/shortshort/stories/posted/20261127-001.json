@@ -1,0 +1,37 @@
+{
+  "id": "20261127-001",
+  "title": "長生きの秘訣",
+  "hook": "百十歳の秘訣は嘘",
+  "body": "百十歳の老人を取材した。肌はつやつやで、背筋もまっすぐだった。縁側でお茶をすすりながら、彼はにこにこと答えた。「長生きの秘訣は、毎朝ひとつ、嘘をつくことです」。\n私はその言葉を見出しにして、記事を書き上げた。念のため役所に年齢を問い合わせると、そんな年の人はいないという。私はあわてて老人に電話をかけた。「ああ、それが今朝のぶんです」。受話器の向こうで、彼は楽しそうに笑った。\n記事は、まるごと書き直しになった。では、本当は何歳なのか。もう一度電話で聞くと、老人は少し考えてから答えた。「明日の朝、お教えしますよ」。",
+  "image_prompts": [
+    "old man sitting on a wooden veranda drinking green tea",
+    "reporter at a desk talking on the phone",
+    "old man laughing on the phone"
+  ],
+  "tags": [
+    "ショートショート",
+    "朗読"
+  ],
+  "voice": "tsukuyomi",
+  "bgm": "cafe_bossa",
+  "visual": "3d",
+  "approved": true,
+  "notes": "2026-11-27 承認（AivisSpeech の2本（003・005）は読みの一覧が出ないため、音声で確かめる）。ユーモア。3D：縁側（老人が座ってお茶）と記者の机（電話）。人形は old_man と young_woman。背景の検索語: japanese veranda tea / old man phone / newspaper desk",
+  "history": [
+    {
+      "date": "2026-11-27",
+      "event": "story_approved",
+      "note": "AivisSpeech の2本（003・005）は読みの一覧が出ないため、音声で確かめる"
+    },
+    {
+      "date": "2026-11-27",
+      "event": "video_approved",
+      "note": "動画CHECK OK"
+    },
+    {
+      "date": "2026-11-27",
+      "event": "posted",
+      "platform": "youtube"
+    }
+  ]
+}

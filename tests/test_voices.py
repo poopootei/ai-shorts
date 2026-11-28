@@ -70,11 +70,46 @@ def test_description_keeps_credits_that_are_required():
     s = Story(id="x", title="題", hook="引き", body="本文")
     mixed = {"images": [{"source": "openverse", "license": "cc0"}, {"source": "flickr", "license": "by"}]}
     assert "背景画像：BY（flickr）" in describe(s, "VOICEVOX:四国めたん", mixed)
-    assert "映像：人形：だれか（CC BY）" in describe(s, "VOICEVOX:四国めたん", None,
-                                                 visual={"kind": "3d", "credit": "人形：だれか（CC BY）"})
+    assert "映像：人形：だれか（CC BY）" in describe(
+        s, "VOICEVOX:四国めたん", None,
+        visual={"kind": "3d", "credit": "人形：だれか（CC BY）", "credit_required": True})
+
+
+def test_description_skips_old_3d_credit_and_unused_images():
+    s = Story(id="x", title="題", hook="引き", body="本文")
+    by = {"images": [{"source": "flickr", "license": "by"}]}
+    # D-035 より前の visual.json（credit だけある）は書かない。3D を採用したら背景画像の行も書かない
+    text = describe(s, "VOICEVOX:四国めたん", by, visual={"kind": "3d", "credit": "3D（Blender）"})
+    assert "映像" not in text and "背景画像" not in text
+
+
+def test_description_no_attribution_from_config():
+    s = Story(id="x", title="題", hook="引き", body="本文")
+    by = {"images": [{"source": "flickr", "license": "by"}]}
+    assert "背景画像" not in describe(s, "VOICEVOX:四国めたん", by, no_attribution=["CC0", "PDM", "by"])
 
 
 def test_description_shows_source():
     s = Story(id="x", title="題", hook="引き", body="本文", source="芥川龍之介『蜘蛛の糸』（青空文庫）")
     text = describe(s, "COEIROINK:おふとんP", None)
     assert "出典：芥川龍之介『蜘蛛の糸』（青空文庫）" in text
+
+
+def test_query_kana_builds_reading_from_moras():
+    # AivisSpeech は kana に元の文を返すので、モーラから読みを作る（「一行」→ イッコオ を見逃した）
+    from ai_shorts.voicevox import query_kana
+    q = {"kana": "たった一行だった。", "accent_phrases": [
+        {"moras": [{"text": "タ"}, {"text": "ッ"}, {"text": "タ"}], "accent": 3},
+        {"moras": [{"text": "イ"}, {"text": "ッ"}, {"text": "コ"}, {"text": "オ"}], "accent": 1}]}
+    assert query_kana(q) == "タッタ'/イ'ッコオ"
+
+
+def test_query_kana_matches_voicevox_notation():
+    # VOICEVOX の kana と同じ書き方：、は息つぎ、_ は無声化、？ は疑問
+    from ai_shorts.voicevox import query_kana
+    q = {"accent_phrases": [
+        {"moras": [{"text": "ホ", "vowel": "o"}, {"text": "ン", "vowel": "N"}], "accent": 1,
+         "pause_mora": {"text": "、"}},
+        {"moras": [{"text": "デ", "vowel": "e"}, {"text": "ス", "vowel": "U"}, {"text": "カ", "vowel": "a"}],
+         "accent": 2, "is_interrogative": True}]}
+    assert query_kana(q) == "ホ'ン、デ_ス'カ？"

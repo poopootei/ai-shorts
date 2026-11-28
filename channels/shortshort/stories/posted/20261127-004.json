@@ -1,0 +1,36 @@
+{
+  "id": "20261127-004",
+  "title": "空からの鳴き声",
+  "hook": "宇宙人の言葉は猫の声",
+  "body": "ある晩、世界中の空に、巨大な銀色の船が現れた。船から流れてくる声は、どう聞いても、猫の鳴き声だった。\n学者たちは、何日も頭を抱えた。どの国の言葉にも当てはまらない。そのうち、世界中の猫が窓辺に集まり、じっと空を見上げるようになった。うちの猫も、ベランダから動かない。えさにも見向きもしない。\n三日後、ようやく翻訳ができた。船からの最初の言葉は、こうだった。「うちの子たちが、長らくお世話になりました。次は、こちらがお世話する番です」。翌朝、猫は一匹残らず消えていた。そして空からは、首輪が、人の数だけ降ってきた。",
+  "image_prompts": [
+    "huge spaceship in the night sky over a city",
+    "cat sitting by a window looking up at the sky",
+    "many collars falling from the sky"
+  ],
+  "tags": [
+    "ショートショート",
+    "朗読"
+  ],
+  "voice": "metan",
+  "bgm": "quiet_pursuit",
+  "approved": true,
+  "notes": "2026-11-27 承認（AivisSpeech の2本（003・005）は読みの一覧が出ないため、音声で確かめる）。SF。声は sora だと 1.15 倍でも 63 秒で上限を超えたので metan に変えた（D-034 追記）。背景の検索語: night sky city / cat window / cat balcony / collar",
+  "history": [
+    {
+      "date": "2026-11-27",
+      "event": "story_approved",
+      "note": "AivisSpeech の2本（003・005）は読みの一覧が出ないため、音声で確かめる"
+    },
+    {
+      "date": "2026-11-27",
+      "event": "video_approved",
+      "note": "動画CHECK OK"
+    },
+    {
+      "date": "2026-11-27",
+      "event": "posted",
+      "platform": "youtube"
+    }
+  ]
+}

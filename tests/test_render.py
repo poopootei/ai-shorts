@@ -120,3 +120,20 @@ def test_bgm_source_picks_story_track_or_default(tmp_path):
     assert bgm_source(project, "rain") == "r.wav"
     with pytest.raises(AiShortsError, match="rain"):
         bgm_source(project, "nothing")
+
+
+def test_story_bgm_reads_story_and_stops_on_broken_json(tmp_path):
+    from ai_shorts.config import Project
+    from ai_shorts.errors import StoryError
+    from ai_shorts.render import _story_bgm
+
+    project = Project(root=tmp_path, config={})
+    assert _story_bgm(project, "none") == ""          # 物語がなければ既定の曲
+    d = tmp_path / "stories" / "approved"
+    d.mkdir(parents=True)
+    (d / "a.json").write_text('{"id": "a", "title": "t", "hook": "h", "body": "b", "approved": true, '
+                              '"bgm": "rain"}', encoding="utf-8")
+    assert _story_bgm(project, "a") == "rain"
+    (d / "b.json").write_text('{"id": "b", "bgm": "rain",}', encoding="utf-8")
+    with pytest.raises(StoryError):
+        _story_bgm(project, "b")

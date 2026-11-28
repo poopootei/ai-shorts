@@ -18,6 +18,7 @@ import soundfile as sf
 from . import ffmpeg
 from .config import Project
 from .errors import AiShortsError
+from .story import load_approved
 
 MIX_SAMPLE_RATE = 48000
 
@@ -265,12 +266,13 @@ def find_images(work: Path) -> list[Path]:
 
 
 def _story_bgm(project: Project, story_id: str) -> str:
-    """物語 JSON の "bgm"（なければ空 = bgm.path）。"""
+    """物語 JSON の "bgm"（なければ空 = bgm.path）。物語は tts・qa と同じく load_approved で読む。
+    承認済みの物語がないときだけ、知らせて bgm.path にする。JSON が壊れているなどは止める。"""
     path = project.root / "stories" / "approved" / f"{story_id}.json"
-    try:
-        return str(json.loads(path.read_text(encoding="utf-8")).get("bgm") or "")
-    except (OSError, json.JSONDecodeError):
+    if not path.exists():
+        log(f"承認済みの物語がないので、物語ごとの BGM は選べません（bgm.path を使います）: {path}")
         return ""
+    return load_approved(project, story_id).bgm
 
 
 def run(project: Project, story_id: str) -> None:
