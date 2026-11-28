@@ -1,6 +1,6 @@
 ---
 name: make-shorts
-description: ai-shorts で朗読ショート動画を作る全体の流れ（物語 → 検査・承認 → 背景 → 声 → 合成 → QA → 動画CHECK → 投稿待ち）。「動画を作って」「〇本作って」「ショートを作りたい」「試しに動画を」「作り直して」「通しで」など、動画を新しく作る・まとめて作る・作り直す依頼では、必ず最初にこのスキルを使う。物語だけ・背景だけ・声だけの依頼は、それぞれ write-stories / pick-backgrounds / manage-voices を使う。料理のチャンネル（cooking）の動画は make-cooking を使う。
+description: ai-shorts で朗読ショート動画を作る全体の流れ（物語 → 検査・承認 → 背景 → 声 → 合成 → QA → 動画CHECK → 投稿待ち）。「ショートショートを〇本つくって」「物語を書いて」「動画を作って」「〇本作って」「ショートを作りたい」「試しに動画を」「作り直して」「通しで」など、動画を新しく作る・まとめて作る・作り直す依頼では、必ず最初にこのスキルを使う。「物語だけ」「動画はまだ」とはっきり言われたとき・背景だけ・声だけの依頼は、それぞれ write-stories / pick-backgrounds / manage-voices を使う。料理のチャンネル（cooking）の動画は make-cooking を使う。
 ---
 
 # 朗読ショートを作る
@@ -12,7 +12,9 @@ description: ai-shorts で朗読ショート動画を作る全体の流れ（物
 
 ## 段取り
 
-1. **計画を立てる**：何本・どんなジャンルか、既存の物語を使うか新しく書くかを依頼から決める。曖昧なら本数とジャンルの希望だけ聞く。
+1. **計画を立てる**：何本・どんなジャンルか、既存の物語を使うか新しく書くかを依頼から決める。**聞き返さずに最後（動画CHECK を頼むところ）まで進める。** ジャンルの指定がなければ散らす。本数の指定がなければ 1 本。途中で聞くのは、ダウンロードの了承など CLAUDE.md で決まっているものと、作れない理由（エンジンが起動しない・長さが収まらない）があるときだけ。
+   - 物語を書いて承認したら、「動画まで作りますか？」と聞かずに手順 4 へ進む（物語だけで止めるのは、ユーザーがそう言ったときだけ）。
+   - BGM・声・映像（3D / 静止画）の指定が依頼にあれば従う（「音楽はなし」→ 物語 JSON に `"bgm": "none"`。D-044）。
    - `py -m ai_shorts -c <ch> status` で、作りかけ（動画づくり待ち・QA NG）や CHECK 待ちが残っていないか見る。
    - `py -m ai_shorts -c <ch> ideas` で、これまでのボツの理由と改善案を読み、同じ失敗を避ける。
 2. **エンジンを確かめる**：`py scripts/tts_status.py -c <ch>`。止まっていれば起動する（runbook 2）。セッションをまたぐと止まっているのが普通。
@@ -32,7 +34,7 @@ description: ai-shorts で朗読ショート動画を作る全体の流れ（物
 6. **確認**：qa が全部 OK か見る。`py scripts/preview_video.py -c <ch> <id>` のコマ画像を自分で見て、字幕・背景・クレジットの崩れがないか確かめる。数字の検査だけで終わらせない（QA は見た目の違和感までは拾えない）。
    - 字幕の切れ目も全部読む：`py -c "import json;d=json.load(open('work/<id>/subs.json',encoding='utf-8'));print(' / '.join('｜'.join(e['lines']) for e in d['events']))"`。言葉の途中（生き｜物）や2字だけの行（うまって｜いる）があれば `src/ai_shorts/subs.py` を直し、tests/test_subs.py に例を足してから `subs`・`render`・`qa` をやり直す。
 7. **動画CHECK を頼む**：`ready/<id>.mp4` をユーザーに送り（SendUserFile）、表で「タイトル・長さ・声」をまとめて、OK かボツかを聞く。説明文は `ready/<id>.txt`。
-8. **結果を記録する**：review-and-post スキルに従う。OK → `approve-video`（upload/ へ。shortshort はそのまま予約投稿まで。D-042）。ボツ → 理由と改善案を聞いて `reject-video`（作り直すなら `--remake`）。**Claude が自分で OK にしない。**
+8. **結果を記録する**：review-and-post スキルに従う。OK → `approve-video`（upload/ へ。shortshort はそのまま予約投稿まで。D-042）。予約投稿しなかったもの（`--no-upload`・失敗・auto_upload でないチャンネル）が upload/ に残ったら、**続けて受け渡しのページを新しくして URL を伝える**（頼まれるのを待たない）。ボツ → 理由と改善案を聞いて `reject-video`（作り直すなら `--remake`）。**Claude が自分で OK にしない。**
 9. **残っていることを伝える**：BGM なし、など。投稿はユーザーが「投稿して」と言ったときだけ、review-and-post スキルの手順で `upload` する（予定を見せて了承を得てから）。
 
 ## 守ること（理由つき）

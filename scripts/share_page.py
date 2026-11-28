@@ -29,9 +29,17 @@ def main() -> int:
     ap.add_argument("file", nargs="?", help="apply：ページの db を読んだ JSON")
     ap.add_argument("-c", "--channel", action="append", required=True, help="載せるチャンネル（何度でも）")
     ap.add_argument("--out", help="build：ファイルを作るフォルダ（Claude のスクラッチパッドなど）")
+    ap.add_argument("--root", action="append", default=[], metavar="CH=DIR",
+                    help="そのチャンネルのフォルダを指定する（worktree から、本体にある別チャンネルの upload/ を載せるとき）")
     args = ap.parse_args()
     try:
-        projects = [load_project(channel=c) for c in args.channel]
+        roots = {}
+        for r in args.root:
+            ch, sep, d = r.partition("=")
+            if not sep or not d:
+                raise AiShortsError(f"--root は チャンネル=フォルダ の形で書いてください: {r}")
+            roots[ch] = Path(d)
+        projects = [load_project(root=roots[c]) if c in roots else load_project(channel=c) for c in args.channel]
         if args.action == "build":
             if not args.out:
                 raise AiShortsError("build には --out が要ります。")

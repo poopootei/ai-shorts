@@ -808,8 +808,9 @@ class Builder:
             M = Matrix.Translation(self.v(0, 0.33, z + 0.02)) @ Matrix.Rotation(-0.35, 4, "X") @ Matrix.Diagonal(
                 (0.36 * hh, 0.17 * hh, 0.2 * hh, 1))
             self.add("hood", sphere_bm(M, 24, 12), "top", {"Spine2": 1.0})
+            # 縁は首まわりに収める。上限がないと肩の輪郭までなぞり、正面から肩に棒が刺さったように見えた（2026-11-29）
             self.band("hoodrim", (0, 0.04, L["neck_base"] - 0.02), (0, 0.25, 1), 0.07, 0.06, "top", {"Spine2": 1.0},
-                      off=0.01)
+                      off=0.01, rmax=s["neck_r"] * 1.9)
             for k in (1, -1):
                 p0, n0 = self.hit_front(k * 0.08, L["neck_base"] - 0.08)
                 p1, n1 = self.hit_front(k * 0.09, L["neck_base"] - 0.42)

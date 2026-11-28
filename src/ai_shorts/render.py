@@ -96,9 +96,14 @@ def soft_limit(x: np.ndarray, knee: float, ceiling: float) -> np.ndarray:
     return y
 
 
+NO_BGM = "none"   # 物語 JSON の "bgm" にこれを書くと、声だけで作る
+
+
 def bgm_source(project: Project, track: str = "") -> str | None:
     """使う曲のパス（config から見た相対）。track は物語 JSON の "bgm"（config の bgm.tracks のキー）。
-    空なら bgm.path。"""
+    空なら bgm.path。"none" なら BGM を入れない（あとで曲を決めて render からやり直す。D-044）。"""
+    if track == NO_BGM:
+        return None
     if track:
         tracks = project.get("bgm.tracks", {}) or {}
         if track not in tracks:
@@ -111,7 +116,8 @@ def bgm_source(project: Project, track: str = "") -> str | None:
 def load_bgm(project: Project, work: Path, track: str = "") -> np.ndarray | None:
     rel = bgm_source(project, track)
     if not rel:
-        log("BGM の設定がないので、声だけで作ります。")
+        log("BGM なし（物語で none）なので、声だけで作ります。" if track == NO_BGM
+            else "BGM の設定がないので、声だけで作ります。")
         return None
     src = project.path(rel)
     if not src.exists():

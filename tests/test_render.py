@@ -118,6 +118,7 @@ def test_bgm_source_picks_story_track_or_default(tmp_path):
     project = Project(root=tmp_path, config={"bgm": {"path": "a.wav", "tracks": {"rain": "r.wav"}}})
     assert bgm_source(project) == "a.wav"
     assert bgm_source(project, "rain") == "r.wav"
+    assert bgm_source(project, "none") is None        # BGM なし（D-044）
     with pytest.raises(AiShortsError, match="rain"):
         bgm_source(project, "nothing")
 

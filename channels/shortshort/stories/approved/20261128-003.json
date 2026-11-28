@@ -1,0 +1,64 @@
+{
+  "id": "20261128-003",
+  "title": "先を歩く影",
+  "hook": "影が遅れてついてくる",
+  "body": "ある朝、僕の影が、少し遅れてついてくるようになった。僕が立ち止まっても、影は一歩ぶん歩いてから止まる。\n次の日は、もっと遅れた。その次の日は、さらに遅れた。このまま、いなくなってしまうのだろうか。怖くなって、何度も振り返った。一週間後、影は遅れるのをやめた。今度は、僕より先を歩くようになったのだ。\nその差は日ごとに開いた。ある朝、会社に着くと、僕の席に影が座っていた。仕事も、僕より速くて正確だった。上司は「最近、君は朝が早いな」と、影の肩をたたいた。いまでは影が会社へ行き、僕は家で昼寝をしている。給料は、影の口座に振り込まれている。高評価お願いします。",
+  "image_prompts": [
+    "long shadow of a man on a morning street",
+    "shadow walking ahead on a sidewalk",
+    "empty office desk in the morning light"
+  ],
+  "tags": [
+    "ショートショート",
+    "朗読"
+  ],
+  "voice": "ofutonp",
+  "bgm": "none",
+  "pattern": "怖い話と思わせて、得をした話にし、最後に損をひっくり返す",
+  "ending": "楽をしているつもりが、給料は影のもの",
+  "cta": "高評価お願いします",
+  "approved": true,
+  "notes": "2026-11-28 承認（末尾にユーザーの依頼の呼びかけ（cta）を本文の1文として入れた）。日常の不思議。静止画（影が主役で、部品にない）。背景の検索語: shadow street / shadow sidewalk / office desk / nap sofa。BGM はユーザーの希望でなし（あとで入れる。候補: quiet_pursuit）",
+  "history": [
+    {
+      "date": "2026-11-28",
+      "event": "story_approved",
+      "note": "末尾にユーザーの依頼の呼びかけ（cta）を本文の1文として入れた"
+    },
+    {
+      "date": "2026-11-29",
+      "event": "video_approved",
+      "note": "動画CHECK OK（4本とも）。BGM はあとで入れるので、予約投稿はまだしない"
+    }
+  ],
+  "meta": {
+    "made": {
+      "created_at": "2026-11-28T23:59:36+09:00",
+      "duration": 52.23,
+      "voice": {
+        "voice": "ofutonp",
+        "engine": "coeiroink",
+        "style_id": 2,
+        "credit": "COEIROINK:おふとんP",
+        "speed": 1.0,
+        "intonation_scale": 1.0
+      },
+      "visual": "images",
+      "hook": "影が遅れてついてくる",
+      "tags": [
+        "ショートショート",
+        "朗読"
+      ],
+      "pattern": "怖い話と思わせて、得をした話にし、最後に損をひっくり返す",
+      "ending": "楽をしているつもりが、給料は影のもの",
+      "cta": "高評価お願いします",
+      "code_commit": "25240e2",
+      "images": {
+        "count": 3,
+        "source": "openverse"
+      },
+      "bgm": null,
+      "lufs": -14.1
+    }
+  }
+}

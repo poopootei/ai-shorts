@@ -34,6 +34,8 @@ COMPOUND_TAILS = "物方場"
 PARTICLES = "のがはをにでともへや"
 # ひらがなで始まって漢字で終わる一語。ひらがな → 漢字の切れ目でも切らない（長いため｜息 にしない）
 ONE_WORDS = ("ため息", "ひと息", "ひと言", "ひと口", "ひと晩", "ひと休み", "ひと目", "ひと月")
+# 字数で切るときも、中で切らない語（「チャンネル登録おねが｜いします」にしない。D-043 の呼びかけ）
+NO_SPLIT_WORDS = ONE_WORDS + ("おねがい", "お願い")
 # 漢字1字＋この送りがな1字＋漢字は、複合語として切らない（売れ残り・見上げた・思い出・吸い上げ）。
 CONTINUATIVE = "いきしちひびみりぎじえけせねべめれげ"
 # 長いひらがなの続きを字数で切るときは、この字の後を選ぶ（前の組ほど優先。「やって｜くるでしょう」「おいしく｜ありません」）。
@@ -83,9 +85,10 @@ def _split_long(a: str, max_chars: int) -> list[str]:
     """
     result: list[str] = []
     while len(a) > max_chars:
+        inside = {k for w in NO_SPLIT_WORDS for s in _find_all(a, w) for k in range(s + 1, s + len(w))}
         # 「っ」＋1字＋「り」は一語（うっとり・ぴったり）。「と」「た」の後で切らない
         # ただし「って」の後は切ってよい（待って｜りんごを）
-        ks = [k for k in range(1, max_chars + 1) if a[k] not in NO_LINE_START
+        ks = [k for k in range(1, max_chars + 1) if a[k] not in NO_LINE_START and k not in inside
               and not (a[k] == "り" and k >= 2 and a[k - 2] == "っ" and a[k - 1] != "て")]
         roomy = [k for k in ks if len(a[k:].rstrip(BREAK_AFTER)) > 2]
         cands = roomy or ks

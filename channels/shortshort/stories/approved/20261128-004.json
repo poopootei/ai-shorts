@@ -1,0 +1,64 @@
+{
+  "id": "20261128-004",
+  "title": "百年後の朝",
+  "hook": "百年眠って起きたら",
+  "body": "百年の眠りから覚めると、カプセルのふたが、ほこりで真っ白だった。私は未来が見たくて、冷凍睡眠を選んだのだ。\n外へ出て、目を疑った。町は、百年前のままだった。ビルは古び、道には草がのび、空飛ぶ車など一台もない。通りには、寝ぼけた顔の人がぞろぞろ出てきた。話を聞くと、みんな「未来が見たくて」眠った人たちだった。\nつまり、未来を作るはずの人まで、そろって眠ってしまったのだ。私たちは、黙って顔を見合わせた。それから一人、また一人と、カプセルへ戻った。私も、ふたを閉めた。もう百年眠れば、今度こそ誰かが、未来を作っておいてくれるだろう。チャンネル登録おねがいします。",
+  "image_prompts": [
+    "dusty sleep capsule in a dark room",
+    "old abandoned city street overgrown with grass",
+    "people walking back into a building at dusk"
+  ],
+  "tags": [
+    "ショートショート",
+    "朗読"
+  ],
+  "voice": "tsukuyomi",
+  "bgm": "none",
+  "pattern": "すごい未来を期待させて、何もない未来を見せ、さらに同じことを繰り返す",
+  "ending": "全員がまた眠り、未来は誰も作らない",
+  "cta": "チャンネル登録おねがいします",
+  "approved": true,
+  "notes": "2026-11-28 承認（末尾にユーザーの依頼の呼びかけ（cta）を本文の1文として入れた）。SF。静止画（町・人が大勢）。背景の検索語: capsule / abandoned street / overgrown city / crowd dusk。BGM はユーザーの希望でなし（あとで入れる。候補: pixel_quest）",
+  "history": [
+    {
+      "date": "2026-11-28",
+      "event": "story_approved",
+      "note": "末尾にユーザーの依頼の呼びかけ（cta）を本文の1文として入れた"
+    },
+    {
+      "date": "2026-11-29",
+      "event": "video_approved",
+      "note": "動画CHECK OK（4本とも）。BGM はあとで入れるので、予約投稿はまだしない"
+    }
+  ],
+  "meta": {
+    "made": {
+      "created_at": "2026-11-29T00:12:10+09:00",
+      "duration": 47.83,
+      "voice": {
+        "voice": "tsukuyomi",
+        "engine": "coeiroink",
+        "style_id": 0,
+        "credit": "COEIROINK:つくよみちゃん",
+        "speed": 1.0,
+        "intonation_scale": 1.0
+      },
+      "visual": "images",
+      "hook": "百年眠って起きたら",
+      "tags": [
+        "ショートショート",
+        "朗読"
+      ],
+      "pattern": "すごい未来を期待させて、何もない未来を見せ、さらに同じことを繰り返す",
+      "ending": "全員がまた眠り、未来は誰も作らない",
+      "cta": "チャンネル登録おねがいします",
+      "code_commit": "25240e2",
+      "images": {
+        "count": 3,
+        "source": "openverse"
+      },
+      "bgm": null,
+      "lufs": -14.1
+    }
+  }
+}

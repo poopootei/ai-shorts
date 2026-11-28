@@ -56,6 +56,11 @@ def test_atoms_split_long_hiragana_after_particle():
     assert atoms("西からやってくるでしょう。", 10) == ["西からやって", "くるでしょう。"]
 
 
+def test_atoms_split_long_keeps_onegai_whole():
+    # 「が」の後で切ると「おねが｜いします」になる。語の中では切らず、漢字→ひらがなの切れ目を選ぶ
+    assert atoms("チャンネル登録おねがいします", 10) == ["チャンネル登録", "おねがいします"]
+
+
 def test_atoms_split_long_at_kanji_to_hiragana_without_particle():
     assert atoms("最後尾だったんですか」", 10) == ["最後尾", "だったんですか」"]
 
