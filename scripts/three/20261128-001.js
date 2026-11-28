@@ -4,9 +4,9 @@
 //   P3 S5 バター・溶き卵 S6 ふちが固まったら混ぜて半熟 / P4 S7 ライスをのせて包む / P5 S8 お皿に返し、ケチャップで完成
 import {
   THREE, RoundedBoxGeometry, clamp, lerp, smooth, easeOut, easeIn, easeInOut, seg, backOut, rng, cues, track,
-  setupStage, kitchen, board, knife, pan, stove, plate, bowl, ketchupBottle, butter, pieces, grains, place,
-  steam, sparkles, stream, mat, glossy,
-} from './kit.js';
+  setupStage, place, steam, sparkles, mat, glossy,
+} from './kit/core.js';
+import { kitchen, board, knife, pan, stove, plate, bowl, ketchupBottle, butter, pieces, grains, stream } from './kit/kitchen.js';
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 

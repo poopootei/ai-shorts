@@ -1,7 +1,8 @@
 // 自前の人形（Blender で作った assets/3d/characters/own_*.glb）を three.js で読めるかの下見。
 //   python scripts/render_three.py -c cooking 20261128-001 --scene people_check --stills 0.5,1.5
 // 4体を並べ、glb の形状キー（smile / blink）と骨（Mixamo と同じ名前）が three.js でも動くかを見る。
-import { THREE, setupStage, kitchen } from './kit.js';
+import { THREE, setupStage } from './kit/core.js';
+import { kitchen } from './kit/kitchen.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
 export async function build({ renderer, W, H, log }) {
