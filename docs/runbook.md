@@ -95,7 +95,7 @@ Claude Code で作業するときは、`.claude/skills/` のスキル（下の�
 - 準備（一度だけ）：three.js（npm の three、MIT）を `D:\prj\ai-shorts\tools\three` に置く（`build/` と `examples/jsm/`）。書き出しは入っている Chrome をヘッドレスで使う。チャンネルの `config.yaml` に `three:`（`dir` と `browser`。`config.example.yaml` を写す）を足す。
 - 流れ：
   1. `.venv\Scripts\python -m ai_shorts -c <ch> all --id <id>`：3D の物語は tts → subs → render（声・BGM・字幕）で止まる。背景画像は選ばない。
-  2. 舞台 `scripts/three/<id>.js` を JavaScript で書く。部品は `scripts/three/kit/`（下）。手本は `scripts/three/20261126-001.js`（人形2人の店。Blender の版から移したもの）と `scripts/three/people_check.js`（座る・立つ・歩く・持つ・表情）。
+  2. 舞台 `channels/<ch>/scenes/<id>.js` を JavaScript で書く（物語ごとの舞台はチャンネルに置き、git に入れる）。部品は `scripts/three/kit/`（下。`import ... from './kit/core.js'` のまま書けば届く）。手本は `channels/shortshort/scenes/20261126-001.js`（人形2人の店。Blender の版から移したもの）、料理は `channels/cooking/scenes/20261128-002.js`（温泉卵。`make-cooking` スキル）と `scripts/three/people_check.js`（座る・立つ・歩く・持つ・表情）。
   3. 下見：`.venv\Scripts\python scripts\render_three.py -c <ch> <id> --stills 1,10,20,30` → `work/<id>/three/still_*.png` を見て直す（全解像度で数秒）。
   4. 全編：`... render_three.py -c <ch> <id>` → `work/<id>/video_three.mp4`（53秒の動画で、描画 約50秒 + 合成 約15秒）。
   5. 採用：`... render_three.py -c <ch> <id> --adopt` → `qa`。qa は、3D の物語で 3D 版を採用していないと「映像」で NG にする。

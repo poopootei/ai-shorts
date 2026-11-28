@@ -1,6 +1,6 @@
 ---
 name: make-shorts
-description: ai-shorts で朗読ショート動画を作る全体の流れ（物語 → 検査・承認 → 背景 → 声 → 合成 → QA → 動画CHECK → 投稿待ち）。「動画を作って」「〇本作って」「ショートを作りたい」「試しに動画を」「作り直して」「通しで」など、動画を新しく作る・まとめて作る・作り直す依頼では、必ず最初にこのスキルを使う。物語だけ・背景だけ・声だけの依頼は、それぞれ write-stories / pick-backgrounds / manage-voices を使う。
+description: ai-shorts で朗読ショート動画を作る全体の流れ（物語 → 検査・承認 → 背景 → 声 → 合成 → QA → 動画CHECK → 投稿待ち）。「動画を作って」「〇本作って」「ショートを作りたい」「試しに動画を」「作り直して」「通しで」など、動画を新しく作る・まとめて作る・作り直す依頼では、必ず最初にこのスキルを使う。物語だけ・背景だけ・声だけの依頼は、それぞれ write-stories / pick-backgrounds / manage-voices を使う。料理のチャンネル（cooking）の動画は make-cooking を使う。
 ---
 
 # 朗読ショートを作る
@@ -22,7 +22,7 @@ description: ai-shorts で朗読ショート動画を作る全体の流れ（物
    - `"3d"`：背景画像は選ばない。手順5の `all` が qa の前で止まるので、そのあと下の「3D の舞台」に進む。
 5. **合成**：`py -m ai_shorts -c <ch> all --id <id>`（複数なら id ごと）。止まったらエラーの文面どおりに直す（多いのは「長すぎる」→ 本文を短くしてユーザーに確認、「接続できない」→ エンジン起動）。
    - **3D の舞台**（visual: 3d。three.js。runbook 3-3b、D-027・D-028・D-037）：
-     1. `scripts/three/<id>.js` を書く。部品は `scripts/three/kit/`（`core.js`：キー・光・文字、`people.js`：人形・座る・立つ・歩く・手の行き先と向き・物を持つ・表情・着替え、`room.js`：椅子・机）。手本は `scripts/three/20261126-001.js`（2人の店）と `scripts/three/people_check.js`。人形は必ず自前の4体 `person("young_man" / "young_woman" / "old_man" / "old_woman")` を使い、表情（`expr`・`blinks`・セリフの `talk`）も付ける（D-031）。段取りは timing.json の文の時刻に合わせる。見た目は `setupStage({ tone: 'agx-mhc', exposure: 1.5, lights: false, env: 0, lens: { mm: 32, fstop: 4 } })` と、舞台で置く光（runbook 3-3b の換算）。
+     1. 舞台 `channels/<ch>/scenes/<id>.js` を書く。部品は `scripts/three/kit/`（`core.js`：キー・光・文字、`people.js`：人形・座る・立つ・歩く・手の行き先と向き・物を持つ・表情・着替え、`room.js`：椅子・机）。手本は `channels/shortshort/scenes/20261126-001.js`（2人の店）と `scripts/three/people_check.js`。人形は必ず自前の4体 `person("young_man" / "young_woman" / "old_man" / "old_woman")` を使い、表情（`expr`・`blinks`・セリフの `talk`）も付ける（D-031）。段取りは timing.json の文の時刻に合わせる。見た目は `setupStage({ tone: 'agx-mhc', exposure: 1.5, lights: false, env: 0, lens: { mm: 32, fstop: 4 } })` と、舞台で置く光（runbook 3-3b の換算）。
      2. 下見：`py scripts/render_three.py -c <ch> <id> --stills <秒,...>` → `work/<id>/three/still_*.png` を自分で見る（数秒）。人形の向き（背中ばかり写っていないか）、ひじ・ひざの曲がる向き、手が物にめり込んでいないか、小物が手で隠れていないか、文字の大きさ。直してまた下見。
      3. 全編：`py scripts/render_three.py -c <ch> <id>`（1分ほど）→ 書き出したら数秒おきのコマを並べて見る。
      4. `py scripts/render_three.py -c <ch> <id> --adopt` → `py -m ai_shorts -c <ch> qa --id <id>`。

@@ -78,7 +78,7 @@ render:
   credit_margin: 40         # 左端からの px
   credit_y_ratio: 0.06      # 上端からの割合
 
-# 3D の舞台（scripts/render_three.py。D-037）。舞台は scripts/three/{id}.js に物語ごとに書く
+# 3D の舞台（scripts/render_three.py。D-037）。舞台は channels/shortshort/scenes/{id}.js に物語ごとに書く
 three:
   dir: D:/prj/ai-shorts/tools/three   # three 0.187.0（MIT、npm）。tools/ は git に入れない
   browser: C:/Program Files/Google/Chrome/Application/chrome.exe   # ヘッドレスで WebGL を描く（入っている Chrome）

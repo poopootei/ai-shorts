@@ -33,7 +33,7 @@ Claude Code セッション内で生成する（API は使わない）。書き�
 
 - `image_prompts` の数 = 段落の数（2〜3）。
 - `bgm`：BGM の曲。`config.yaml` の `bgm.tracks` のキー。書かなければ `bgm.path`（D-033）。
-- `visual`：映像の作り方。書かないか `"images"` なら静止画の背景（いつもの流れ）、`"3d"` なら 3D の舞台（`scripts/three/{id}.js` を three.js で書き出す。D-028・D-037。D-037 より前の舞台は `scripts/blender/{id}.py`）。3D の物語では `image_prompts` は使わない。
+- `visual`：映像の作り方。書かないか `"images"` なら静止画の背景（いつもの流れ）、`"3d"` なら 3D の舞台（チャンネルの `scenes/{id}.js` を three.js で書き出す。D-028・D-037。D-037 より前の舞台は `scripts/blender/{id}.py`）。3D の物語では `image_prompts` は使わない。
 - 検査（`scripts/check_story.py`）に通したら `scripts/approve_story.py` で `approved: true` にし、`stories/approved/` に移す（物語CHECK はしない。D-018）。
 
 ## 1. 音声（tts）

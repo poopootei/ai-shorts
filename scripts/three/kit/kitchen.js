@@ -1,5 +1,5 @@
 // 料理の舞台の部品：調理台、まな板、包丁、フライパン、コンロ、お皿、ボウル、具・米粒、注ぐ筋。
-import { THREE, RoundedBoxGeometry, clamp, smooth, easeOut, mat, glossy, shadowed, woodTexture, tileTexture } from './core.js';
+import { THREE, RoundedBoxGeometry, clamp, lerp, smooth, easeOut, mat, glossy, shadowed, woodTexture, tileTexture } from './core.js';
 
 // ---------- 台所の部品 ----------
 /** 調理台（木の天板）と奥の壁（タイル） */
@@ -89,9 +89,11 @@ export function stove() {
 
 /** 皿（白い陶器。上面が y ≈ 0.16） */
 export function plate(r = 1.9) {
-  const pts = [new THREE.Vector2(0, 0.1), new THREE.Vector2(r * 0.6, 0.1), new THREE.Vector2(r * 0.8, 0.14),
-    new THREE.Vector2(r, 0.32), new THREE.Vector2(r + 0.05, 0.3), new THREE.Vector2(r * 0.82, 0.05),
-    new THREE.Vector2(r * 0.55, 0.0), new THREE.Vector2(0, 0.0)];
+  // 底の中心 → 外 → 縁 → 上面 → 中心の順（逆にすると上面が裏向きになり、上から見ると底が透けて台とちらつく。2026-11-28）
+  // 底は台から少し浮かせる（同じ高さだと、台とちらつく）
+  const pts = [new THREE.Vector2(0, 0.004), new THREE.Vector2(r * 0.55, 0.004), new THREE.Vector2(r * 0.82, 0.05),
+    new THREE.Vector2(r + 0.05, 0.3), new THREE.Vector2(r, 0.32), new THREE.Vector2(r * 0.8, 0.14),
+    new THREE.Vector2(r * 0.6, 0.1), new THREE.Vector2(0, 0.1)];
   const p = new THREE.Mesh(new THREE.LatheGeometry(pts, 96), glossy(0xfbfaf6, { roughness: 0.2 }));
   return shadowed(p);
 }
@@ -199,4 +201,69 @@ export function stream(color) {
   };
   m.castShadow = true;
   return m;
+}
+
+// ---------- 卵 ----------
+/** 卵の形（長さ 2L。y の下が太い） */
+export function eggProfile(L = 0.3, n = 48) {
+  const pts = [];
+  for (let i = 0; i <= n; i++) {
+    const y = -L + (2 * L * i) / n, u = y / L;
+    pts.push(new THREE.Vector2(Math.max(0.0001, 0.78 * L * Math.sqrt(Math.max(0, 1 - u * u)) * (1 - 0.12 * u)), y));
+  }
+  return pts;
+}
+
+/** 断面の見える卵（長い軸が Y。断面は z = 0、+Z から見える）。
+ * open(k)：手前の殻を外す（0〜1）。cook(white, yolk)：0 = 生、0.5 = 温泉卵、1 = 固ゆで。
+ * 殻ごと割る卵は crackEgg */
+export function egg(L = 0.3, shellColor = 0xf3e7d6) {
+  const g = new THREE.Group();
+  const prof = eggProfile(L);
+  const shellMat = mat(shellColor, { roughness: 0.55, transparent: true });
+  const innerMat = mat(0xcbbfae, { roughness: 0.7, side: THREE.BackSide });   // 殻の内側（生の白身が透けて見える）
+  const front = new THREE.Mesh(new THREE.LatheGeometry(prof, 64, -Math.PI / 2, Math.PI), shellMat);
+  const back = new THREE.Mesh(new THREE.LatheGeometry(prof, 64, Math.PI / 2, Math.PI), mat(shellColor, { roughness: 0.55 }));
+  const backIn = new THREE.Mesh(new THREE.LatheGeometry(prof, 64, Math.PI / 2, Math.PI), innerMat);
+  backIn.scale.setScalar(0.985);
+  // 断面（白身の面と黄身）
+  const shape = new THREE.Shape();
+  prof.forEach((p, i) => (i ? shape.lineTo(p.x * 0.97, p.y * 0.97) : shape.moveTo(p.x * 0.97, p.y * 0.97)));
+  for (let i = prof.length - 1; i >= 0; i--) shape.lineTo(-prof[i].x * 0.97, prof[i].y * 0.97);
+  const whiteMat = new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.15, clearcoat: 1, transparent: true, opacity: 0.3, depthWrite: false });
+  const white = new THREE.Mesh(new THREE.ShapeGeometry(shape, 24), whiteMat);
+  white.position.z = 0.002;
+  const yolkR = 0.42 * L;
+  const yolkMat = new THREE.MeshPhysicalMaterial({ color: 0xf29a0e, roughness: 0.12, clearcoat: 1 });
+  const yolk = new THREE.Mesh(new THREE.SphereGeometry(yolkR, 48, 24, 0, Math.PI * 2, 0, Math.PI / 2), yolkMat);
+  yolk.rotation.x = Math.PI / 2;
+  yolk.position.set(0, -0.12 * L, 0.003);
+  const face = new THREE.Group();
+  face.add(white, yolk);
+  face.visible = false;
+  g.add(front, back, backIn, face);
+  front.castShadow = back.castShadow = true;
+  const C = {
+    wRaw: new THREE.Color(0xfff6c8), wMilk: new THREE.Color(0xf4f2ee), wSet: new THREE.Color(0xffffff),
+    yRaw: new THREE.Color(0xf07800), yHalf: new THREE.Color(0xf7b23a), ySet: new THREE.Color(0xf7dc86),
+  };
+  g.open = (k) => {
+    k = clamp(k);
+    front.position.set(0, 0, easeOut(k) * L * 1.2);
+    front.rotation.x = -easeOut(k) * 0.6;
+    shellMat.opacity = 1 - smooth(clamp(k * 1.6 - 0.4));
+    front.visible = k < 0.999;
+    face.visible = k > 0.001;
+  };
+  g.cook = (w, y) => {
+    whiteMat.color.copy(w < 0.5 ? C.wRaw.clone().lerp(C.wMilk, w * 2) : C.wMilk.clone().lerp(C.wSet, w * 2 - 1));
+    whiteMat.opacity = w < 0.5 ? lerp(0.16, 0.86, w * 2) : lerp(0.86, 1, w * 2 - 1);   // 生は透明、温泉卵は乳白、固ゆでは真っ白
+    whiteMat.roughness = lerp(0.15, 0.55, w);
+    yolkMat.color.copy(y < 0.5 ? C.yRaw.clone().lerp(C.yHalf, y * 2) : C.yHalf.clone().lerp(C.ySet, y * 2 - 1));
+    yolkMat.roughness = lerp(0.12, 0.7, y);
+    yolkMat.clearcoat = 1 - y;
+    yolk.scale.set(1, lerp(0.55, 0.06, smooth(y)), 1);   // 生の黄身はふくらみ、固まると平ら（半球の高さは元の y）
+  };
+  g.open(0); g.cook(0, 0);
+  return g;
 }

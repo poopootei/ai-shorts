@@ -25,13 +25,14 @@ class Story:
     notes: str = ""
     voice: str = ""  # config.yaml の voices のキー。空なら tts.default_voice
     source: str = ""  # 出典（青空文庫の作品など）。あれば説明文に「出典：」で出す
+    description: str = ""  # 説明文に足す文（架空の材料の断り書きなど）。hook の次に出す
     # 学習者向け（subs.mode: learner）：文ごとの英訳。本文の文と同じ数・同じ順
     translations: list[str] = field(default_factory=list)
     # レッスン形式（format: lesson）：本文の1文を分けたかたまり [{"ja": ルビ付き, "en": 意味, "note": 文法のメモ}]
     breakdown: list[dict] = field(default_factory=list)
     next: str = ""   # 最後に出す「次の1文」の予告（英語）。about があればそちらを出す
     about: str = ""  # 最後に出す、作品の出典と背景の一文（英語）。見出しは About this story
-    # 映像：空か "images" = 静止画の背景（いつもの流れ）、"3d" = 3D の舞台（scripts/blender/{id}.py。D-028）
+    # 映像：空か "images" = 静止画の背景（いつもの流れ）、"3d" = 3D の舞台（scenes/{id}.js を three.js で。D-028・D-037）
     visual: str = ""
     bgm: str = ""  # config.yaml の bgm.tracks のキー。空なら bgm.path（D-033）
 

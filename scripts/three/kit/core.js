@@ -436,3 +436,48 @@ export function textPlane(body, size, { color = 0xffffff, file = 'KleeOne-SemiBo
   return new THREE.Mesh(new THREE.PlaneGeometry(w / px * size * k, h / px * size * k),
     new THREE.MeshStandardMaterial({ color, map: tex, transparent: true, alphaTest: 0.3, roughness: rough }));
 }
+
+// ---------- 料理のショートでよく使うもの（D-036） ----------
+/** a から b へ、山なり（高さ h）に動く位置 */
+export function arc(a, b, k, h = 1) {
+  return a.clone().lerp(b, k).add(new THREE.Vector3(0, Math.sin(Math.PI * clamp(k)) * h, 0));
+}
+
+/** カメラの段取り。list = [[始まりの時刻, 位置0, 注視点0, 位置1, 注視点1], ...]（Vector3）。
+ * 始まりの時刻で切り替わり（カット）、次の段取りまでに 0 → 1 へゆっくり動く。返す関数は注視点を返す */
+export function shots(camera, list, ease = easeInOut) {
+  const tgt = new THREE.Vector3();
+  return (t) => {
+    let i = 0;
+    while (i + 1 < list.length && list[i + 1][0] <= t) i++;
+    const [t0, p0, g0, p1 = p0, g1 = g0] = list[i];
+    const t1 = i + 1 < list.length ? list[i + 1][0] : t0 + 8;
+    const k = ease(clamp((t - t0) / (t1 - t0)));
+    camera.position.copy(p0).lerp(p1, k);
+    tgt.copy(g0).lerp(g1, k);
+    camera.lookAt(tgt);
+    return tgt;
+  };
+}
+
+/** 札（角の丸い板に文字）。文字の面は +Z。先に loadFont(file) しておく */
+export function tag(body, size, { bg = 0xffffff, fg = 0x222222, file = 'NotoSansJP-Black.otf', pad = 0.35 } = {}) {
+  const g = new THREE.Group();
+  const tx = textPlane(body, size, { color: fg, file });
+  const { width, height } = tx.geometry.parameters;
+  const w = width + size * pad * 2 - size * 0.2, h = height * 0.78 + size * pad;
+  const board = new THREE.Mesh(new RoundedBoxGeometry(w, h, size * 0.12, 3, Math.min(h, w) * 0.3), mat(bg, { roughness: 0.5 }));
+  board.position.z = -size * 0.07;
+  tx.position.z = 0.002;
+  g.add(board, tx);
+  g.board = board; g.text = tx;
+  return g;
+}
+
+/** 物を「ぽん」と出す・消す大きさ（t0 で出て、t1 で消える。0〜1） */
+export function pop(t, t0, t1 = Infinity, dur = 0.35) {
+  if (t < t0 || t >= t1 + dur) return 0;
+  const a = backOut(clamp((t - t0) / dur));
+  const b = t > t1 ? 1 - easeIn(clamp((t - t1) / dur)) : 1;
+  return Math.max(0.0001, a * b);
+}

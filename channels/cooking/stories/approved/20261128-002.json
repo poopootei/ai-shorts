@@ -1,0 +1,49 @@
+{
+  "id": "20261128-002",
+  "title": "温泉卵は65度",
+  "hook": "ただの卵→温泉卵？",
+  "body": "温泉卵を作ります。まずは、沸騰したお湯に入れてみます。\nでも、10分たつと、カチカチのゆで卵。黄身は70度、白身は80度くらいで固まるからです。\nなら、ぬるいお湯で。でも、50度では、30分たっても生のままでした。\n狙うのは、そのあいだの65度。黄身は固まりはじめ、白身は固まりきりません。\nお湯が冷めないよう、保温ポットで30分。とろりと、温泉卵のできあがり。\nコツが分かれば、数も増やせます。炊飯器の保温なら、10個。\n本物の温泉なら、100個。……あれ？　1個、たりない。",
+  "image_prompts": [
+    "an egg dropped into boiling water",
+    "cross-section of a hard-boiled egg with temperature labels",
+    "egg in lukewarm water stays raw",
+    "thermometer at 65 degrees, cross-section of the egg",
+    "egg in a thermos pot",
+    "onsen tamago cracked into a small bowl",
+    "egg exploding in a microwave"
+  ],
+  "tags": [
+    "料理",
+    "温泉卵",
+    "卵",
+    "3D",
+    "料理の科学",
+    "ニホンザル"
+  ],
+  "visual": "3d",
+  "approved": true,
+  "voice": "tsukuyomi",
+  "notes": "料理チャンネルの型の試作（失敗から直す型・断面）。題で始まりと終わり（卵→温泉卵）。オチは数を大きくしていき（1→10→100個）、最後に1個たりない → となりの湯でニホンザルが温泉卵を食べている（2026-11-28 ユーザー：カピバラは何の動物か分からず、温泉とも合わない。サルがよい。温泉卵を活かしたオチに）",
+  "history": [
+    {
+      "date": "2026-11-28",
+      "event": "story_approved",
+      "note": "検査に合格。物語CHECK なし（D-018）"
+    },
+    {
+      "date": "2026-11-28",
+      "event": "story_revised",
+      "note": "オチを直した（ユーザー：途中までは良いが、オチが弱い）"
+    },
+    {
+      "date": "2026-11-28",
+      "event": "story_revised",
+      "note": "オチを直した（2回目。カピバラ → 温泉卵を食べるサル）"
+    },
+    {
+      "date": "2026-11-28",
+      "event": "video_approved",
+      "note": "温泉のやつは面白い。OK（数が1→10→100個と大きくなり、1個たりない → サルが食べている）"
+    }
+  ]
+}

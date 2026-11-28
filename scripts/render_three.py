@@ -7,11 +7,11 @@
     python scripts/render_three.py -c shortshort 20261126-001 --scene people_check --stills 1,3   # 別の舞台を、その id の時刻で下見
 
 しくみ：Python が手元だけの小さな HTTP サーバー（127.0.0.1）を立て、入っている Chrome をヘッドレスで開く。
-ページ（scripts/three/runner.js）が舞台 scripts/three/{id}.js を読み、t = コマ / fps の時刻で1コマずつ描いて
+ページ（scripts/three/runner.js）が舞台 channels/<ch>/scenes/{id}.js を読み、t = コマ / fps の時刻で1コマずつ描いて
 JPEG をサーバーへ送る。外へは通信しない。three.js は config の three.dir（tools/three）から配る。
-部品は scripts/three/kit/（core / people / room / kitchen）。書き方は docs/runbook.md 3-3b。
+舞台は channels/<ch>/scenes/{id}.js。部品は scripts/three/kit/（core / people / room / kitchen）。書き方は docs/runbook.md 3-3b。
 
-入力：work/{id}/timing.json、mix.wav、subs.ass、舞台 scripts/three/{id}.js
+入力：work/{id}/timing.json、mix.wav、subs.ass、舞台 channels/<ch>/scenes/{id}.js
 出力：work/{id}/three/frames/####.jpg → work/{id}/video_three.mp4（video.mp4 は上書きしない）
 """
 
@@ -41,6 +41,7 @@ from ai_shorts.errors import AiShortsError, ExternalToolError  # noqa: E402
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from render_3d import compose  # noqa: E402
 
+# 共通の部品（kit/）・runner.js・下見用の舞台（people_check.js）。物語ごとの舞台は channels/<ch>/scenes/{id}.js
 SCENES = Path(__file__).resolve().parent / "three"
 
 PAGE = """<!doctype html><html><head><meta charset="utf-8">
@@ -50,8 +51,8 @@ PAGE = """<!doctype html><html><head><meta charset="utf-8">
 
 
 class Job:
-    def __init__(self, three_dir: Path, work: Path, out: Path):
-        self.three_dir, self.work, self.out = three_dir, work, out
+    def __init__(self, three_dir: Path, work: Path, out: Path, scenes: Path):
+        self.three_dir, self.work, self.out, self.scenes = three_dir, work, out, scenes
         self.frames = out / "frames"
         self.done = threading.Event()
         self.result: dict = {}
@@ -90,7 +91,11 @@ def handler_for(job: Job):
             if u.path.startswith("/three/"):
                 return self._file(job.three_dir, u.path[len("/three/"):])
             if u.path.startswith("/scene/"):
-                return self._file(SCENES, u.path[len("/scene/"):])
+                rel = u.path[len("/scene/"):]
+                # 物語の舞台はチャンネルの scenes/ から。'./kit/...' の import は同じ /scene/ の下なので、共通の部品に届く
+                if "/" not in rel and (job.scenes / rel).is_file():
+                    return self._file(job.scenes, rel)
+                return self._file(SCENES, rel)
             if u.path.startswith("/work/"):
                 return self._file(job.work, u.path[len("/work/"):])
             if u.path.startswith("/assets/"):
@@ -135,10 +140,11 @@ def run_browser(project, story_id: str, work: Path, out: Path, stills: str, scal
     if not browser.exists():
         raise ExternalToolError(f"ブラウザが見つかりません: {browser}（config の three.browser を直してください）")
     scene_name = scene_name or story_id
-    if not (SCENES / f"{scene_name}.js").exists():
-        raise AiShortsError(f"舞台のスクリプトがありません: {SCENES / f'{scene_name}.js'}")
+    scenes = project.root / "scenes"
+    if not (scenes / f"{scene_name}.js").exists() and not (SCENES / f"{scene_name}.js").exists():
+        raise AiShortsError(f"舞台のスクリプトがありません: {scenes / f'{scene_name}.js'}")
 
-    job = Job(three_dir, work, out)
+    job = Job(three_dir, work, out, scenes)
     if not stills and job.frames.exists():
         shutil.rmtree(job.frames)
     class Server(ThreadingHTTPServer):

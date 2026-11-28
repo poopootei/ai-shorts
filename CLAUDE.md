@@ -14,7 +14,7 @@
 | `cooking` | 料理（作る過程を 3D で見せ、最後に完成。実在と架空の料理） | 試作中（D-036） |
 
 - コマンドとスクリプトには、必ず `-c <ch>`（`--channel <ch>`）を付ける。例：`python -m ai_shorts -c shortshort status`、`python scripts/check_story.py -c nihongo <id>`。
-- `stories/`・`work/`・`ready/`・`upload/`・`posted/`・`rejected/`・`config.yaml`・`secrets/` は、どれも `channels/<ch>/` の中にある。docs やスキルでこれらのパスを書くときは、チャンネルのフォルダから見たもの。
+- `stories/`・`scenes/`（3D の舞台）・`work/`・`ready/`・`upload/`・`posted/`・`rejected/`・`config.yaml`・`secrets/` は、どれも `channels/<ch>/` の中にある。docs やスキルでこれらのパスを書くときは、チャンネルのフォルダから見たもの。
 - どのチャンネルの話か分からないときは、ユーザーに聞く。チャンネルをまたいでファイルを動かさない。
 - 共通のもの：`src/`、`scripts/`、`assets/`（フォント・BGM・辞書 `assets/tts/user_dict.yaml`）、`tools/`（音声合成エンジン）。辞書を直すと全チャンネルに効く。
 
@@ -51,6 +51,7 @@ Claude Code では、依頼に合うスキル（`.claude/skills/`）を使って
 | 依頼 | スキル |
 |---|---|
 | 動画を作る・作り直す（全体） | `make-shorts` |
+| 料理のチャンネル（cooking）の 3D 動画を作る・作り直す | `make-cooking` |
 | 動画CHECK・投稿（予約投稿）と記録・ボツと改善案・状況の一覧 | `review-and-post` |
 | 物語を書く・直す・承認する | `write-stories` |
 | 背景画像を選ぶ・差し替える | `pick-backgrounds` |

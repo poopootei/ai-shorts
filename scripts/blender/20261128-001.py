@@ -1,4 +1,4 @@
-"""「ふわとろオムライス」（channels/cooking 20261128-001）の舞台。Blender 版（three.js 版 scripts/three/20261128-001.js と見比べる。D-036）。
+"""「ふわとろオムライス」（channels/cooking 20261128-001）の舞台。Blender 版（three.js 版 channels/cooking/scenes/20261128-001.js と見比べる。D-036）。
 
     python scripts/render_3d.py -c cooking 20261128-001 --stills 1,7,12.5,22.5,26.6,31.5
 

@@ -11,7 +11,7 @@ tts:
   pause_between_paragraphs: 0.6   # 段落の境目（画像の切り替え位置）
   sample_rate: 48000
   pre_silence: 2.0          # 声が始まるまでの無音。この間に冒頭の hook だけを見せる（subs.hook_alone、D-013）
-  post_silence: 1.0
+  post_silence: 2.5         # 最後の文のあと。最後のひとひねりを絵で見せる間（2026-11-28）
   max_voice_seconds: 58.0
 
 # 音声合成エンジン。起動は scripts/start_tts.ps1
@@ -84,7 +84,7 @@ blender:
   exe: D:\blender\blender.exe   # Blender 5.2 LTS（ポータブル版）
   samples: 16                   # EEVEE のサンプル数。多いほどきれいで遅い
 
-# three.js の 3D（試作。scripts/render_three.py）。舞台は scripts/three/{id}.js に物語ごとに書く
+# three.js の 3D（試作。scripts/render_three.py）。舞台は channels/cooking/scenes/{id}.js に物語ごとに書く
 three:
   dir: D:/prj/ai-shorts/tools/three   # three 0.187.0（MIT、npm）。tools/ は git に入れない
   browser: C:/Program Files/Google/Chrome/Application/chrome.exe   # ヘッドレスで WebGL を描く（入っている Chrome）
@@ -129,9 +129,12 @@ youtube:
   made_for_kids: false
   contains_synthetic_media: false   # 「改変または合成されたコンテンツ」の申告。実在の人や出来事に見えるものではないので false（D-015）
 
-# タブレットへの受け渡し（python -m ai_shorts share、D-016）。MiniPC で share_app/server.py が動く（LAN 専用）
-share:
-  host: lenovo                          # ssh の接続先（~/.ssh/config の Host 名）
-  remote_dir: projects/ai-shorts-share  # MiniPC のホームからの場所（server.py と data/ を置く）
-  port: 8040
-  url: http://192.168.1.7:8040/         # タブレットで開くアドレス
+# タブレットへの受け渡し（share）は、まだ使わない（2026-11-28）。shortshort と同じ remote_dir・port・サービス名だと、
+# cooking で share したときに shortshort の受け渡しを消してしまう。使うときは remote_dir と port を分け、
+# share.py のサービス名もチャンネルごとにしてから戻す。
+# # タブレットへの受け渡し（python -m ai_shorts share、D-016）。MiniPC で share_app/server.py が動く（LAN 専用）
+# share:
+#   host: lenovo                          # ssh の接続先（~/.ssh/config の Host 名）
+#   remote_dir: projects/ai-shorts-share  # MiniPC のホームからの場所（server.py と data/ を置く）
+#   port: 8040
+#   url: http://192.168.1.7:8040/         # タブレットで開くアドレス

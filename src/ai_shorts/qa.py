@@ -47,6 +47,8 @@ def describe(story: Story, credit: str, images: dict | None, lang: str = "ja",
     （Blender・自前や CC0 の人形は書かない）。背景画像は CC0 / PDM 以外のものだけ書く。"""
     label = _LABELS.get(lang, _LABELS["ja"])
     lines = [story.title, "", story.hook, ""]
+    if story.description:
+        lines += [story.description, ""]
     if story.tags:
         lines += [" ".join(f"#{t}" for t in story.tags), ""]
     if story.source:

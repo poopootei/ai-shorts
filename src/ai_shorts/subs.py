@@ -23,7 +23,7 @@ from .config import Project
 from .errors import AiShortsError
 from .story import load_approved
 
-BREAK_AFTER = "、。，．！？!?」』）)…"
+BREAK_AFTER = "、。，．！？!?」』）)…→"   # → は hook の「ただの卵→温泉卵？」のように、矢印の後で切る
 SMALL_KANA = "ぁぃぅぇぉっゃゅょゎ"
 NO_LINE_START = BREAK_AFTER + "ー" + SMALL_KANA + "ァィゥェォッャュョヮ・"
 OPEN_QUOTES, CLOSE_QUOTES = "「『", "」』"
