@@ -27,7 +27,8 @@ const log = (msg) => post('/log', String(msg));
 
 async function main() {
   const timing = await (await fetch('/work/timing.json')).json();
-  const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+  // 対数の深度バッファ：外の場面で camera.far を 1000 以上にしても、近くの重なった面（瓶のラベル・断面の板）がちらつかない（2026-11-29）
+  const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true, logarithmicDepthBuffer: true });
   renderer.setPixelRatio(1);
   renderer.setSize(W, H, false);
   document.body.appendChild(renderer.domElement);
