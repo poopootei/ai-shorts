@@ -34,7 +34,7 @@ class Story:
     about: str = ""  # 最後に出す、作品の出典と背景の一文（英語）。見出しは About this story
     # 映像：空か "images" = 静止画の背景（いつもの流れ）、"3d" = 3D の舞台（scenes/{id}.js を three.js で。D-028・D-037）
     visual: str = ""
-    bgm: str = ""  # config.yaml の bgm.tracks のキー。空なら bgm.path（D-033）
+    bgm: str = ""  # config.yaml の bgm.tracks のキー。空なら bgm.path（D-033）。"none" なら BGM なし（D-044）
     # 動画のメタデータ（meta.made）に写す、作りのメモ（D-040）
     pattern: str = ""  # 型（例「だんだん大きく」「拡大の画」）
     ending: str = ""   # オチ（例「100個の温泉卵が1個たりない → サルが食べていた」）

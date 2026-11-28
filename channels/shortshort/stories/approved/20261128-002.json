@@ -1,0 +1,65 @@
+{
+  "id": "20261128-002",
+  "title": "片づける泥棒",
+  "hook": "泥棒が掃除していった",
+  "body": "家に帰ると、部屋がすっかり片づいていた。机に、知らない字のメモがある。「盗む物がなかったので、掃除をしておきました。泥棒より」。\nそれから泥棒は、週に一度やって来た。床はぴかぴかになり、冷蔵庫には作り置きのおかずが並んだ。帰るのが楽しみになった。ある晩、私はメモを残した。「いつもありがとう。窓は危ないので、これを使ってください」。そして、合鍵を置いた。\n次の週、合鍵は机に戻っていた。「鍵をもらっては、もう泥棒ではありません。お世話になりました」。翌月、となりの人が首をかしげていた。「最近、留守のあいだに、部屋がきれいになるんです」。高評価お願いします。",
+  "image_prompts": [
+    "tidy apartment room with a note on the desk",
+    "clean kitchen with food containers in the fridge",
+    "spare key next to a handwritten note"
+  ],
+  "tags": [
+    "ショートショート",
+    "朗読"
+  ],
+  "voice": "metan",
+  "bgm": "none",
+  "visual": "3d",
+  "pattern": "仲良くなる流れと思わせて、相手が去り、隣へ移る",
+  "ending": "泥棒は合鍵を断り、となりの部屋へ移った",
+  "cta": "高評価お願いします",
+  "approved": true,
+  "notes": "2026-11-28 承認（末尾にユーザーの依頼の呼びかけ（cta）を本文の1文として入れた）。ブラックユーモア。3D：部屋ひとつ、人ひとり、机・メモ（札）・鍵。背景の検索語: tidy room / note desk / fridge food / key。BGM はユーザーの希望でなし（あとで入れる。候補: cafe_bossa）",
+  "history": [
+    {
+      "date": "2026-11-28",
+      "event": "story_approved",
+      "note": "末尾にユーザーの依頼の呼びかけ（cta）を本文の1文として入れた"
+    },
+    {
+      "date": "2026-11-29",
+      "event": "video_approved",
+      "note": "動画CHECK OK（4本とも）。BGM はあとで入れるので、予約投稿はまだしない"
+    }
+  ],
+  "meta": {
+    "made": {
+      "created_at": "2026-11-29T00:19:38+09:00",
+      "duration": 51.47,
+      "voice": {
+        "voice": "metan",
+        "engine": "voicevox",
+        "style_id": 2,
+        "credit": "VOICEVOX:四国めたん",
+        "speed": 1.0,
+        "intonation_scale": 1.0
+      },
+      "visual": "3d",
+      "hook": "泥棒が掃除していった",
+      "tags": [
+        "ショートショート",
+        "朗読"
+      ],
+      "pattern": "仲良くなる流れと思わせて、相手が去り、隣へ移る",
+      "ending": "泥棒は合鍵を断り、となりの部屋へ移った",
+      "cta": "高評価お願いします",
+      "code_commit": "25240e2",
+      "scene": {
+        "file": "scenes/20261128-002.js",
+        "sha1": "48d76e181e0a74aee5beeb244837e4ea6a9acc89"
+      },
+      "bgm": null,
+      "lufs": -14.0
+    }
+  }
+}

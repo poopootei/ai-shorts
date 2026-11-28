@@ -1,0 +1,65 @@
+{
+  "id": "20261128-001",
+  "title": "負けたい二人",
+  "hook": "わざと負ける将棋",
+  "body": "僕は毎週、祖父と将棋をしている。そして毎回、わざと負けている。祖父の喜ぶ顔が見たいからだ。\nところが最近、どうも様子がおかしい。僕が王様をわざと前に出しても、祖父はなぜか取らずに、自分の王様を逃がす。僕が駒を差し出しても、祖父は見ないふりをする。二人の王様は、盤の上を逃げ回るばかり。一局に三時間かかるようになった。\nある日、お茶を運んできた祖母が、盤をのぞいて笑った。「おじいさんもね、あんたに勝たせたくて必死なのよ」。僕が照れていると、祖母は続けた。「でも二人とも、ほんとうは弱いだけでしょう。負け方まで下手なんだから」。チャンネル登録おねがいします。",
+  "image_prompts": [
+    "grandfather and grandson playing shogi in a japanese room",
+    "shogi board with pieces close up",
+    "grandmother bringing tea on a tray"
+  ],
+  "tags": [
+    "ショートショート",
+    "朗読"
+  ],
+  "voice": "ofutonp_yorokobi",
+  "bgm": "none",
+  "visual": "3d",
+  "pattern": "いい話と思わせて、最後の一言で落とす",
+  "ending": "二人とも、ただ将棋が弱いだけ",
+  "cta": "チャンネル登録おねがいします",
+  "approved": true,
+  "notes": "2026-11-28 承認（末尾にユーザーの依頼の呼びかけ（cta）を本文の1文として入れた）。ほっこり。3D：和室ひとつ、座る三人、将棋盤（箱）と湯のみ。背景の検索語: shogi / japanese room / tea tray。BGM はユーザーの希望でなし（あとで入れる。候補: morning_study）",
+  "history": [
+    {
+      "date": "2026-11-28",
+      "event": "story_approved",
+      "note": "末尾にユーザーの依頼の呼びかけ（cta）を本文の1文として入れた"
+    },
+    {
+      "date": "2026-11-29",
+      "event": "video_approved",
+      "note": "動画CHECK OK（4本とも）。BGM はあとで入れるので、予約投稿はまだしない"
+    }
+  ],
+  "meta": {
+    "made": {
+      "created_at": "2026-11-29T00:18:37+09:00",
+      "duration": 47.2,
+      "voice": {
+        "voice": "ofutonp_yorokobi",
+        "engine": "coeiroink",
+        "style_id": 21,
+        "credit": "COEIROINK:おふとんP",
+        "speed": 1.0,
+        "intonation_scale": 1.0
+      },
+      "visual": "3d",
+      "hook": "わざと負ける将棋",
+      "tags": [
+        "ショートショート",
+        "朗読"
+      ],
+      "pattern": "いい話と思わせて、最後の一言で落とす",
+      "ending": "二人とも、ただ将棋が弱いだけ",
+      "cta": "チャンネル登録おねがいします",
+      "code_commit": "25240e2",
+      "scene": {
+        "file": "scenes/20261128-001.js",
+        "sha1": "232c218e164f909d9d213c4a0e6aa8399bd10876"
+      },
+      "bgm": null,
+      "lufs": -14.1
+    }
+  }
+}

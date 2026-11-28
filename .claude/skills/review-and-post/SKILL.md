@@ -28,8 +28,9 @@ stories/rejected（理由・改善案）                     rejected/{id}-{n}.m
 - OK と言われたら：`py -m ai_shorts -c <ch> approve-video <id> [<id> ...] --note "ユーザーのコメント"` → `upload/` に移る。
   - `youtube.auto_upload: true` のチャンネル（shortshort）では、続けて予約投稿まで行う（D-042）。OK が投稿の了承なので、`--dry-run` は挟まない。出力の URL と公開日時を表で伝え、公開日までに Studio で BGM の Content ID を見てもらう（下の「投稿」の 4）。
   - 予約投稿に失敗したら（ログイン切れ・初回の準備がまだ・通信）、合格の記録は残り動画は `upload/` にある。エラーの文面どおりに直して `upload <id>` で上げる。ユーザーがタブレットから上げたいと言えば、受け渡しのページを新しくして URL を伝える（下の「タブレットへの受け渡し」）。
-  - ユーザーが「OK だけど投稿は待って」と言ったら `--no-upload`。
-  - auto_upload でないチャンネルでは `upload/` に残る（投稿待ち）。続けて受け渡しのページを新しくし、URL を伝える（ユーザーはタブレットから上げている）。
+  - ユーザーが「OK だけど投稿は待って」と言ったら `--no-upload`。物語の `"bgm"` が `"none"`（ユーザーが「音楽はあとで」と言った）のときも、BGM なしで公開されないよう `--no-upload` にして、そう伝える（D-044）。
+  - auto_upload でないチャンネルでは `upload/` に残る（投稿待ち）。
+  - **`upload/` に残ったものがあれば（`--no-upload`・予約投稿の失敗・auto_upload でないチャンネル）、記録のすぐあとに受け渡しのページを新しくして URL を伝える。** 頼まれるのを待たない（ユーザーはタブレットから上げることがある）。これを飛ばして「ページに入っていない」と言われたことがある（2026-11-29）。
 - ボツと言われたら、**理由と改善案をユーザーの言葉から聞き取って**記録する（聞いていなければ1回だけ聞く。改善案は Claude が案を出して確かめてもよい）。
   - 作り直す：`py -m ai_shorts -c <ch> reject-video <id> --reason "..." --idea "..." --remake` → 動画は `rejected/<id>-<n>.mp4`、物語は approved に残る。続けて直して（背景・config・本文）作り直す。本文を変えたら全文を見せて確認をもらう。
   - 物語ごとやめる：`... --drop` → 物語も `stories/rejected/` へ。
@@ -50,6 +51,7 @@ stories/rejected（理由・改善案）                     rejected/{id}-{n}.m
 - ページ：https://claude.ai/artifact/6Hzcs6gN694tWP1rjrX1ST（全チャンネルで1つ。タブでチャンネルを切り替える。自分だけが見られる）。ユーザーはタブレットの claude.ai にログインして開き、動画を保存し、タイトル・説明文をコピーして YouTube アプリで上げる。2026-11-28 にタブレットで保存・コピー・送信が使えると確かめた。
 - **ページを新しくする**（動画CHECK の OK のあと・記録のあと・「タブレットで上げたい」「ページに送って」）：
   1. `py scripts/share_page.py build -c cooking -c shortshort --out <スクラッチパッド>/share_page`（受け渡しに載せるチャンネルを全部 `-c` で渡す。タブの順になる）。15MB を超える動画はエラーで止まるので、書き出し直す。
+     - worktree で作業しているときは、ほかのチャンネルの `upload/` は本体（`D:\prj\ai-shorts`）にある。`--root cooking=D:\prj\ai-shorts\channels\cooking` のように、チャンネルごとにフォルダを渡す（渡さないと、そのチャンネルの投稿待ちがページから消える）。
   2. Artifact の道具で、出力の `page`（index.html）を公開し直す：`root` は out、`files` は出力の `videos` の公開パス（`v/<ch>/<id>.mp4`）。前に載せて、もう `videos` にない動画は `null` で消す。このセッションでまだ読んでいなければ、先に `action: "read"` で今の版を読み、`url` を渡す（渡さないと別のページができる）。
   3. ページの URL をユーザーに伝える。
 - `upload/` の動画が claude.ai に上がる（自分だけが見られる）。YouTube には何も送らないので、投稿の了承は要らない。動画CHECK に通ったもの（`upload/`）だけが対象。

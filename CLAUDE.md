@@ -50,10 +50,10 @@ Claude Code では、依頼に合うスキル（`.claude/skills/`）を使って
 
 | 依頼 | スキル |
 |---|---|
-| 動画を作る・作り直す（全体） | `make-shorts` |
+| 動画を作る・作り直す（全体）。「ショートショートを〇本つくって」「物語を書いて」も、聞き返さずに動画CHECK まで | `make-shorts` |
 | 料理のチャンネル（cooking）の 3D 動画を作る・作り直す | `make-cooking` |
 | 動画CHECK・投稿（予約投稿）と記録・ボツと改善案・状況の一覧 | `review-and-post` |
-| 物語を書く・直す・承認する | `write-stories` |
+| 物語だけ書く（「物語だけ」「動画はまだ」と言われたとき）・直す・承認する | `write-stories` |
 | 背景画像を選ぶ・差し替える | `pick-backgrounds` |
 | 読み間違い・アクセントを直す | `fix-readings` |
 | 声を選ぶ・比べる・足す、エンジンの起動 | `manage-voices` |
