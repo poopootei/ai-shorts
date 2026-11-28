@@ -1,0 +1,475 @@
+<meta charset="utf-8">
+<title>へんてこ食堂 ロゴ案</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Maru+Gothic:wght@500;700&display=swap">
+<style>
+/* 縦に案を並べる。1案 = 大きな丸（チャンネルページ）＋ 小さな丸（ショートの下・コメント欄）で見え方を比べる */
+:root {
+  --bg: #F3F4F8;          /* 紙。藍に少し寄せた白 */
+  --fg: #1C2340;          /* 藍の墨 */
+  --muted: #5D6584;
+  --card: #FFFFFF;
+  --line: #DADDE8;
+  --accent: #E2A21F;      /* 卵黄 */
+  --chip: #E9EBF3;
+  --display: "Dela Gothic One", "Hiragino Sans", "Yu Gothic", sans-serif;
+  --body: "Zen Maru Gothic", "Hiragino Maru Gothic ProN", "Yu Gothic", sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #11152A; --fg: #E8EBF7; --muted: #A2A9C6; --card: #1A1F38; --line: #2C3354; --accent: #F2B840; --chip: #232A49; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #11152A; --fg: #E8EBF7; --muted: #A2A9C6; --card: #1A1F38; --line: #2C3354; --accent: #F2B840; --chip: #232A49; color-scheme: dark;
+}
+body { background: var(--bg); color: var(--fg); font-family: var(--body); line-height: 1.75; }
+.wrap { max-width: 980px; margin: 0 auto; padding-block: 28px 64px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: grid; gap: 28px; }
+h1 { font-family: var(--display); font-weight: 400; font-size: clamp(28px, 5vw, 40px); line-height: 1.25; margin: 0; text-wrap: balance; }
+h1 small { display: block; font-family: var(--body); font-weight: 700; font-size: 14px; color: var(--muted); letter-spacing: .08em; }
+h2 { font-family: var(--display); font-weight: 400; font-size: 22px; margin: 0; }
+p { margin: 0; max-width: 65ch; }
+.lead { display: grid; gap: 10px; }
+.notes { display: grid; gap: 6px; margin: 0; padding-left: 1.2em; max-width: 70ch; color: var(--muted); }
+.notes b { color: var(--fg); }
+.bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.bar span { font-weight: 700; font-size: 13px; color: var(--muted); margin-right: 4px; }
+.bar button { font: 700 13px var(--body); border: 1px solid var(--line); background: var(--card); color: var(--fg); border-radius: 999px; padding: 6px 14px 6px 8px; display: inline-flex; gap: 8px; align-items: center; cursor: pointer; }
+.bar button[aria-pressed="true"] { border-color: var(--fg); box-shadow: inset 0 0 0 1px var(--fg); }
+.bar button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.bar i { width: 18px; height: 18px; border-radius: 50%; display: inline-block; border: 1px solid rgba(0,0,0,.12); }
+.list { display: grid; gap: 20px; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 20px; display: grid; grid-template-columns: minmax(0, 300px) minmax(0, 1fr); gap: 24px; align-items: center; }
+.big { width: 100%; max-width: 300px; aspect-ratio: 1; border-radius: 50%; display: block; background: var(--chip); }
+.info { display: grid; gap: 12px; min-width: 0; }
+.tag { font: 400 13px var(--display); color: var(--accent); letter-spacing: .06em; }
+.small { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; max-width: 420px; }
+.feed { border-radius: 12px; padding: 10px 12px; display: flex; gap: 10px; align-items: center; min-width: 0; }
+.feed.light { background: #FFFFFF; color: #0F0F0F; border: 1px solid #E4E4E4; }
+.feed.dark { background: #0F0F0F; color: #F1F1F1; }
+.feed img { border-radius: 50%; flex: none; }
+.feed .nm { font: 700 12px/1.3 "Roboto", "Yu Gothic", sans-serif; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.feed .s88 { width: 44px; height: 44px; }
+.feed .s24 { width: 24px; height: 24px; }
+.hint { font-size: 12px; color: var(--muted); }
+.loading { color: var(--muted); }
+@media (max-width: 640px) {
+  .card { grid-template-columns: minmax(0, 1fr); justify-items: center; }
+  .info { justify-self: stretch; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+
+<div class="wrap">
+  <header class="lead">
+    <h1><small>YouTube チャンネルアイコン</small>へんてこ食堂 ロゴ案</h1>
+    <p><b>案3（湯気の「？」）に決めました。</b>three.js で描いた5案です。YouTube のアイコンは丸く切り抜かれ、ショートの下では 24px ほどの小ささになるので、大きな丸と小さな丸を並べています。背景の色は下のボタンで変えられます。</p>
+  </header>
+
+  <section class="lead" aria-labelledby="ref">
+    <h2 id="ref">伸びているチャンネルから取り入れたこと</h2>
+    <ul class="notes">
+      <li><b>無地の背景に、モチーフを1つだけ。</b>0秒博士（人形＋角帽）、ただのモノ工房（ヘルメットの子）、スコップ1本（断面とスコップ）は、どれも小さくしても形が分かる。</li>
+      <li><b>文字は1〜2字まで。</b>「博士」「1本」くらい。バズレシピのように文字を詰めると、小さい丸では読めない。</li>
+      <li><b>動画に出てくる顔をそのままアイコンに。</b>0秒博士とモノ工房は、動画の人形がそのままアイコン。</li>
+    </ul>
+    <p>そのうえで、へんてこ食堂らしさとして、動画と同じ「点の目」（自前の人形の顔、D-031）を全案に入れ、「断面」「本物の理屈（なぜ？）」「ちょっと変なところ」をそれぞれの案に1つずつ入れました。背景は、ほかの 3D チャンネルに多い水色を避け、藍・卵黄・朱から選んでいます。</p>
+  </section>
+
+  <div class="bar" role="group" aria-label="背景の色">
+    <span>背景</span>
+    <button type="button" id="bg-auto" data-bg="auto" aria-pressed="true"><i style="background:conic-gradient(#26346B 0 25%,#F4B73A 0 50%,#E0583C 0 75%,#8FCB9E 0)"></i>案ごと</button>
+    <button type="button" id="bg-ai" data-bg="#26346B" aria-pressed="false"><i style="background:#26346B"></i>藍</button>
+    <button type="button" id="bg-ranou" data-bg="#F4B73A" aria-pressed="false"><i style="background:#F4B73A"></i>卵黄</button>
+    <button type="button" id="bg-shu" data-bg="#E0583C" aria-pressed="false"><i style="background:#E0583C"></i>朱</button>
+    <button type="button" id="bg-wakana" data-bg="#8FCB9E" aria-pressed="false"><i style="background:#8FCB9E"></i>若菜</button>
+    <button type="button" id="bg-sora" data-bg="#9FD3F2" aria-pressed="false"><i style="background:#9FD3F2"></i>水色（比較用）</button>
+  </div>
+
+  <div class="list" id="list"><p class="loading">3D を描いています…</p></div>
+  <p class="hint">画像は 800×800 で描いています。右クリック（スマホは長押し）で保存できます。</p>
+</div>
+
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js';
+
+const SIZE = 800;
+const BG = { ai: '#26346B', ranou: '#F4B73A', shu: '#E0583C', wakana: '#8FCB9E', sora: '#9FD3F2' };
+
+// ---------- 共通の道具 ----------
+const mat = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: o.rough ?? 0.55, metalness: o.metal ?? 0, ...o.extra });
+const INK = mat('#1B1B22', { rough: 0.9 });
+
+function mesh(geo, m, pos = [0, 0, 0], parent) {
+  const x = new THREE.Mesh(geo, m);
+  x.position.set(...pos);
+  x.castShadow = true; x.receiveShadow = true;
+  if (parent) parent.add(x);
+  return x;
+}
+
+// 卵の輪郭（下がふくらむ）。t: 0（底）→ π（てっぺん）
+const EGG_H = 1.2, EGG_R = 0.9;
+const eggY = (t) => -Math.cos(t) * EGG_H;
+const eggR = (t) => EGG_R * Math.sin(t) * (1 + 0.13 * Math.cos(t));
+function eggPoints(t0, t1, n = 48) {
+  const pts = [];
+  for (let i = 0; i <= n; i++) {
+    const t = t0 + (t1 - t0) * i / n;
+    pts.push(new THREE.Vector2(Math.max(eggR(t), 1e-4), eggY(t)));
+  }
+  return pts;
+}
+function tAtY(y) { return Math.acos(-y / EGG_H); }
+
+// 点の目と小さな口を、物の表面に貼る（レイを当てて位置と向きを決める）
+const ray = new THREE.Raycaster();
+function surfacePoint(target, center, dir) {
+  target.updateWorldMatrix(true, true);
+  const d = dir.clone().normalize();
+  ray.set(center.clone().addScaledVector(d, 10), d.clone().negate());
+  const hit = ray.intersectObject(target, true)[0];
+  if (!hit) return null;
+  const n = hit.face.normal.clone().transformDirection(hit.object.matrixWorld).normalize();
+  return { p: hit.point, n };
+}
+function face(root, target, center, { up = new THREE.Vector3(0, 1, 0), fwd = new THREE.Vector3(0, 0, 1), gap = 0.3, eyeY = 0, mouthY = -0.2, eye = 0.05, mouth = 0.07, smile = true } = {}) {
+  const side = new THREE.Vector3().crossVectors(up, fwd).normalize();
+  const put = (obj, ox, oy) => {
+    const dir = fwd.clone().add(side.clone().multiplyScalar(ox)).add(up.clone().multiplyScalar(oy));
+    const s = surfacePoint(target, center, dir);
+    if (!s) return;
+    obj.position.copy(s.p).addScaledVector(s.n, 0.004);
+    const m = new THREE.Matrix4().lookAt(new THREE.Vector3(), s.n.clone().negate(), up);
+    obj.quaternion.setFromRotationMatrix(m);
+    root.add(obj);
+  };
+  for (const sx of [-1, 1]) {
+    const e = new THREE.Mesh(new THREE.SphereGeometry(eye, 20, 14), INK);
+    e.scale.set(1, 1.15, 0.45);
+    put(e, sx * gap, eyeY);
+  }
+  const g = new THREE.Group();
+  const arc = new THREE.Mesh(new THREE.TorusGeometry(mouth, eye * 0.32, 8, 28, Math.PI), INK);
+  arc.rotation.z = smile ? Math.PI : 0;
+  arc.position.y = smile ? mouth * 0.55 : -mouth * 0.3;
+  arc.scale.z = 0.5;
+  g.add(arc);
+  put(g, 0, mouthY);
+}
+
+// 湯気・？の線。曲線を太い管にする
+function tube(points, r, m, parent, closedEnds = true) {
+  const curve = new THREE.CatmullRomCurve3(points.map((p) => new THREE.Vector3(...p)));
+  const geo = new THREE.TubeGeometry(curve, 120, r, 20, false);
+  const t = mesh(geo, m, [0, 0, 0], parent);
+  if (closedEnds) for (const u of [0, 1]) mesh(new THREE.SphereGeometry(r, 20, 14), m, curve.getPoint(u).toArray(), parent);
+  return t;
+}
+
+function canvasTex(w, h, draw) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  draw(c.getContext('2d'), w, h);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+  return t;
+}
+
+function stage({ camPos, look, fov = 30, keyPos = [-2.6, 4.2, 3.6], floorY = null, shadow = 0.22 }) {
+  const scene = new THREE.Scene();
+  scene.add(new THREE.HemisphereLight('#FFFFFF', '#8E7B66', 1.5));
+  const key = new THREE.DirectionalLight('#FFF6EA', 2.6);
+  key.position.set(...keyPos); key.castShadow = true;
+  key.shadow.mapSize.set(2048, 2048); key.shadow.bias = -0.0004; key.shadow.normalBias = 0.02;
+  Object.assign(key.shadow.camera, { left: -4, right: 4, top: 4, bottom: -4, near: 0.5, far: 20 });
+  scene.add(key);
+  const rim = new THREE.DirectionalLight('#DDE6FF', 1.3); rim.position.set(2.5, 2.5, -3.5); scene.add(rim);
+  const fill = new THREE.DirectionalLight('#FFFFFF', 0.5); fill.position.set(3, 0.5, 4); scene.add(fill);
+  if (floorY !== null) {
+    const f = new THREE.Mesh(new THREE.PlaneGeometry(30, 30), new THREE.ShadowMaterial({ opacity: shadow }));
+    f.rotation.x = -Math.PI / 2; f.position.y = floorY; f.receiveShadow = true; scene.add(f);
+  }
+  const camera = new THREE.PerspectiveCamera(fov, 1, 0.1, 100);
+  camera.position.set(...camPos); camera.lookAt(new THREE.Vector3(...look));
+  return { scene, camera };
+}
+
+// ---------- 案1：ふたの開いた卵（断面） ----------
+function logoEgg() {
+  const s = stage({ camPos: [0.2, 2.7, 7.3], look: [0.15, 0.32, 0], floorY: -1.2 });
+  const shell = mat('#F4E6CF', { rough: 0.6 });
+  const white = mat('#FFFFFF', { rough: 0.45 });
+  const yolk = mat('#F49A1A', { rough: 0.35, extra: { emissive: '#5a2a00', emissiveIntensity: 0.15 } });
+  const cut = 0.0, tc = tAtY(cut), rc = eggR(tc);
+
+  const low = new THREE.Group(); s.scene.add(low);
+  mesh(new THREE.LatheGeometry(eggPoints(0, tc), 96), shell, [0, 0, 0], low);
+  const disc = mesh(new THREE.CircleGeometry(rc - 0.035, 96), white, [0, cut + 0.001, 0], low); disc.rotation.x = -Math.PI / 2;
+  const y = mesh(new THREE.SphereGeometry(0.5, 64, 32), yolk, [0, cut, 0], low); y.scale.set(1, 0.62, 1);
+  face(s.scene, y, new THREE.Vector3(0, cut, 0), { up: new THREE.Vector3(0, 0.55, -0.83).normalize(), fwd: new THREE.Vector3(0, 0.83, 0.55).normalize(), gap: 0.36, eyeY: 0.05, mouthY: -0.28, eye: 0.045, mouth: 0.07 });
+
+  // 持ち上がったふた（上半分）。下から断面がのぞく
+  const lid = new THREE.Group(); s.scene.add(lid);
+  const inner = new THREE.Group(); lid.add(inner); inner.position.y = -cut;
+  mesh(new THREE.LatheGeometry(eggPoints(tc, Math.PI), 96), shell, [0, 0, 0], inner);
+  const ld = mesh(new THREE.CircleGeometry(rc - 0.035, 96), white, [0, cut - 0.001, 0], inner); ld.rotation.x = Math.PI / 2;
+  const hollow = mesh(new THREE.CircleGeometry(0.44, 64), mat('#E8891A', { rough: 0.5 }), [0, cut - 0.004, 0], inner); hollow.rotation.x = Math.PI / 2;
+  lid.position.set(0.42, 0.86, -0.15);
+  lid.rotation.set(-0.62, 0, -0.42);
+
+  // ぴょこっと跳ねた線
+  const ink = mat('#FFFFFF', { rough: 0.6, extra: { emissive: '#ffffff', emissiveIntensity: 0.35 } });
+  tube([[-0.95, 1.05, 0.2], [-1.05, 1.32, 0.2]], 0.045, ink, s.scene);
+  tube([[-0.68, 1.22, 0.2], [-0.66, 1.52, 0.2]], 0.045, ink, s.scene);
+  tube([[-1.18, 0.78, 0.2], [-1.42, 0.92, 0.2]], 0.045, ink, s.scene);
+  return s;
+}
+
+// ---------- 案2：雲の帽子の店主（自前の人形の顔） ----------
+function logoChef() {
+  const s = stage({ camPos: [0, 0.9, 8.6], look: [0, 0.38, 0], floorY: null });
+  const skin = mat('#F7D3B5', { rough: 0.6 });
+  const hair = mat('#3A2A21', { rough: 0.75 });
+  const head = mesh(new THREE.SphereGeometry(0.82, 64, 48), skin, [0, 0, 0], s.scene);
+  head.scale.set(1.04, 0.95, 0.96);
+  const capG = new THREE.SphereGeometry(0.86, 64, 32, 0, Math.PI * 2, 0, 1.22);
+  const cap = mesh(capG, hair, [0, 0.02, -0.02], s.scene); cap.scale.set(1.04, 0.95, 0.96); cap.rotation.x = -0.42;
+  for (const sx of [-1, 1]) mesh(new THREE.SphereGeometry(0.15, 24, 16), skin, [sx * 0.84, -0.06, -0.05], s.scene).scale.set(0.6, 1, 0.8);
+  face(s.scene, head, new THREE.Vector3(0, 0, 0), { gap: 0.36, eyeY: -0.12, mouthY: -0.38, eye: 0.055, mouth: 0.085 });
+
+  // 体（白い調理服）と赤いスカーフ
+  const coat = mat('#FFFFFF', { rough: 0.7 });
+  const body = mesh(new THREE.CapsuleGeometry(0.62, 0.6, 12, 32), coat, [0, -1.45, -0.05], s.scene); body.scale.set(1.25, 1, 0.9);
+  const red = mat('#E0583C', { rough: 0.6 });
+  const nk = mesh(new THREE.TorusGeometry(0.34, 0.09, 16, 48), red, [0, -0.78, 0.02], s.scene); nk.rotation.x = Math.PI / 2 + 0.25;
+  const knot = mesh(new THREE.ConeGeometry(0.16, 0.34, 3), red, [0, -1.0, 0.36], s.scene); knot.rotation.set(0.35, 0, Math.PI);
+  for (const yy of [-1.25, -1.55]) mesh(new THREE.SphereGeometry(0.05, 16, 12), mat('#C9CCD8'), [0.28, yy, 0.62], s.scene);
+
+  // 雲の帽子。頭から浮いている
+  const cloud = mat('#FFFFFF', { rough: 0.95, extra: { emissive: '#ffffff', emissiveIntensity: 0.12 } });
+  const puffs = [[0, 1.62, 0, 0.44], [-0.44, 1.44, 0.04, 0.32], [0.44, 1.44, 0.04, 0.32], [-0.2, 1.86, -0.04, 0.32], [0.24, 1.84, 0.02, 0.3], [0.02, 1.4, 0.2, 0.28], [-0.7, 1.32, -0.04, 0.2], [0.72, 1.34, -0.02, 0.2]];
+  for (const [x, y, z, r] of puffs) mesh(new THREE.SphereGeometry(r * 1.25, 40, 28), cloud, [x * 1.25, 1.43 + (y - 1.55) * 1.25, z], s.scene).scale.y = 0.86;
+  return s;
+}
+
+// ---------- 案3：どんぶりの湯気が「？」（これに決めた。2026-11-28） ----------
+function logoBowl() {
+  const s = stage({ camPos: [0, 2.7, 7.7], look: [0, 1.02, 0], floorY: -0.62 });
+  const porcelain = mat('#FFFFFF', { rough: 0.25 });
+  const prof = [[0.001, -0.62], [0.4, -0.62], [0.42, -0.55], [0.4, -0.5], [0.62, -0.42], [0.9, -0.2], [1.08, 0.08], [1.18, 0.36], [1.17, 0.4], [1.12, 0.4], [1.04, 0.12], [0.86, -0.14], [0.56, -0.32], [0.001, -0.4]];
+  mesh(new THREE.LatheGeometry(prof.map(([x, y]) => new THREE.Vector2(x, y)), 128), porcelain, [0, 0, 0], s.scene);
+  // 藍の帯と、ふちの細い線
+  const ai = mat('#26346B', { rough: 0.3 });
+  mesh(new THREE.LatheGeometry([new THREE.Vector2(0.912, -0.17), new THREE.Vector2(1.012, -0.02), new THREE.Vector2(1.092, 0.12)], 128), ai, [0, 0, 0], s.scene);
+  const lip = mesh(new THREE.TorusGeometry(1.168, 0.016, 10, 160), ai, [0, 0.385, 0], s.scene); lip.rotation.x = Math.PI / 2;
+  // ごはん。米粒は表面に寝かせる
+  const rice = mesh(new THREE.SphereGeometry(1.02, 64, 32, 0, Math.PI * 2, 0, Math.PI / 2), mat('#FBFAF5', { rough: 0.8 }), [0, 0.3, 0], s.scene); rice.scale.y = 0.34;
+  const N = 220;
+  const inst = new THREE.InstancedMesh(new THREE.CapsuleGeometry(0.034, 0.07, 4, 10), mat('#FFFFFF', { rough: 0.45 }), N);
+  const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), Y = new THREE.Vector3(0, 1, 0);
+  const rnd = mulberry(7);
+  for (let k = 0; k < N; k++) {
+    const lon = rnd() * Math.PI * 2, lat = Math.acos(0.05 + rnd() * 0.93);
+    const x = Math.sin(lat) * Math.cos(lon), z = Math.sin(lat) * Math.sin(lon), y = 0.3 + Math.cos(lat) * 0.34;
+    const n = new THREE.Vector3(x, (y - 0.3) / (0.34 * 0.34), z).normalize();
+    const tan = new THREE.Vector3().crossVectors(n, new THREE.Vector3(rnd() - 0.5, rnd() - 0.5, rnd() - 0.5)).normalize();
+    q.setFromUnitVectors(Y, tan);
+    m4.compose(new THREE.Vector3(x, y, z).addScaledVector(n, 0.01), q, new THREE.Vector3(1, 1, 1)); inst.setMatrixAt(k, m4);
+  }
+  inst.castShadow = true; inst.receiveShadow = true; s.scene.add(inst);
+  // 温玉（顔つき）とねぎ
+  const wht = mesh(new THREE.SphereGeometry(0.6, 48, 24), mat('#FFFFFF', { rough: 0.3 }), [0.02, 0.66, 0.16], s.scene); wht.scale.set(1.05, 0.2, 0.92);
+  const yc = new THREE.Vector3(0.02, 0.76, 0.22);
+  const yk = mesh(new THREE.SphereGeometry(0.37, 48, 32), mat('#F6A21C', { rough: 0.25, extra: { emissive: '#5a2a00', emissiveIntensity: 0.15 } }), yc.toArray(), s.scene); yk.scale.set(1, 0.72, 1);
+  face(s.scene, yk, yc, { up: new THREE.Vector3(0, 0.6, -0.8).normalize(), fwd: new THREE.Vector3(0, 0.8, 0.6).normalize(), gap: 0.36, eyeY: 0.1, mouthY: -0.22, eye: 0.038, mouth: 0.056 });
+  const negi = mat('#5BBF5A', { rough: 0.5 });
+  for (const [x, z, r] of [[-0.66, 0.3, 0.2], [-0.5, 0.6, 1.1], [0.7, 0.35, 0.6], [0.55, -0.35, 2], [-0.35, -0.4, 1.4], [0.82, -0.02, 2.5], [-0.8, -0.05, 0.9]]) {
+    const t = mesh(new THREE.TorusGeometry(0.065, 0.024, 10, 20), negi, [x, 0.62 + (1 - Math.hypot(x, z)) * 0.1, z], s.scene); t.rotation.set(Math.PI / 2 - 0.3, r, 0);
+  }
+  // 湯気の「？」。点は温玉から立つ湯気
+  const steam = new THREE.MeshStandardMaterial({ color: '#FFFFFF', roughness: 0.9, emissive: '#FFFFFF', emissiveIntensity: 0.38 });
+  tube([[-0.5, 2.12, 0.3], [-0.44, 2.48, 0.3], [-0.12, 2.7, 0.3], [0.28, 2.67, 0.3], [0.5, 2.4, 0.3], [0.36, 2.12, 0.3], [0.08, 1.93, 0.3], [0.0, 1.72, 0.3], [0.02, 1.56, 0.3]], 0.15, steam, s.scene);
+  mesh(new THREE.SphereGeometry(0.17, 32, 20), steam, [0.02, 1.2, 0.3], s.scene);
+  // 左右の細い湯気
+  const thin = new THREE.MeshStandardMaterial({ color: '#FFFFFF', roughness: 0.9, emissive: '#FFFFFF', emissiveIntensity: 0.35, transparent: true, opacity: 0.7 });
+  tube([[-0.8, 0.95, 0], [-0.94, 1.25, 0], [-0.78, 1.52, 0], [-0.92, 1.8, 0]], 0.065, thin, s.scene);
+  tube([[0.84, 0.95, 0], [0.97, 1.22, 0], [0.82, 1.47, 0], [0.95, 1.74, 0]], 0.065, thin, s.scene);
+  return s;
+}
+
+// ---------- 案4：へんてこな暖簾 ----------
+function logoNoren() {
+  const s = stage({ camPos: [0.25, 0.2, 8.4], look: [0, 0.1, 0], keyPos: [-2, 3.5, 5], floorY: null });
+  const wood = mat('#8A5A35', { rough: 0.7 });
+  // 店の入口（木の枠と、中の明かり）
+  const glow = new THREE.MeshBasicMaterial({ color: '#FFF0C8' });
+  mesh(new THREE.PlaneGeometry(2.7, 3.2), glow, [0, -0.25, -0.6], s.scene).castShadow = false;
+  for (const sx of [-1, 1]) mesh(new THREE.BoxGeometry(0.18, 3.5, 0.2), wood, [sx * 1.44, -0.3, -0.5], s.scene);
+  mesh(new THREE.BoxGeometry(3.1, 0.22, 0.24), wood, [0, 1.46, -0.5], s.scene);
+  // 竿
+  const rod = mesh(new THREE.CylinderGeometry(0.06, 0.06, 2.9, 24), wood, [0, 1.12, 0.05], s.scene); rod.rotation.z = Math.PI / 2;
+  // 4枚の布
+  const chars = ['へ', 'ん', 'て', 'こ'];
+  const W = 0.62, H = 1.75, top = 1.1;
+  chars.forEach((ch, i) => {
+    const tex = canvasTex(256, 720, (g, w, h) => {
+      g.fillStyle = '#26346B'; g.fillRect(0, 0, w, h);
+      g.fillStyle = '#1C2654'; g.fillRect(0, 0, w, 70);
+      g.strokeStyle = 'rgba(255,255,255,.06)'; g.lineWidth = 2;
+      for (let yy = 80; yy < h; yy += 9) { g.beginPath(); g.moveTo(0, yy); g.lineTo(w, yy); g.stroke(); }
+      g.fillStyle = '#FFFFFF'; g.font = '200px "Dela Gothic One"'; g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.save(); g.translate(w / 2, h * 0.56);
+      if (ch === 'て') g.rotate(-0.32);
+      g.fillText(ch, 0, 0); g.restore();
+    });
+    const geo = new THREE.PlaneGeometry(W, H, 12, 30);
+    const pos = geo.attributes.position;
+    for (let v = 0; v < pos.count; v++) {
+      const x = pos.getX(v), y = pos.getY(v), d = (H / 2 - y) / H;
+      pos.setZ(v, 0.05 * Math.sin(x * 9 + i * 1.7) * d + 0.06 * d * d * Math.sin(i * 2.1));
+    }
+    geo.computeVertexNormals();
+    geo.translate(0, -H / 2, 0);
+    const panel = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map: tex, roughness: 0.95, side: THREE.DoubleSide }));
+    panel.castShadow = true; panel.receiveShadow = true;
+    panel.position.set((i - 1.5) * (W + 0.03), top, 0.08);
+    if (ch === 'て') { panel.rotation.x = -0.95; panel.rotation.z = 0.05; } // 風でめくれた1枚
+    s.scene.add(panel);
+  });
+  // めくれた下から、卵がのぞく
+  const eggG = new THREE.Group(); s.scene.add(eggG);
+  const egg = mesh(new THREE.LatheGeometry(eggPoints(0, Math.PI), 96), mat('#F4E6CF', { rough: 0.6 }), [0, 0, 0], eggG);
+  eggG.position.set(0.33, -1.22, -0.2); eggG.scale.setScalar(0.55); eggG.rotation.z = -0.22;
+  face(s.scene, egg, new THREE.Vector3(0.33, -1.13, -0.2), { up: new THREE.Vector3(Math.sin(0.22), Math.cos(0.22), 0), gap: 0.3, eyeY: 0.06, mouthY: -0.18, eye: 0.04, mouth: 0.06 });
+  return s;
+}
+
+// ---------- 案5：温泉たまご（65℃の湯おけ） ----------
+function logoOnsen() {
+  const s = stage({ camPos: [0.1, 2.5, 7.4], look: [0.15, 0.45, 0], floorY: -0.75 });
+  const woodTex = canvasTex(1024, 128, (g, w, h) => {
+    for (let i = 0; i < 24; i++) { g.fillStyle = i % 2 ? '#C9935C' : '#D6A36A'; g.fillRect(i * w / 24, 0, w / 24, h); g.fillStyle = 'rgba(80,40,10,.25)'; g.fillRect(i * w / 24, 0, 2, h); }
+  });
+  const tubM = new THREE.MeshStandardMaterial({ map: woodTex, roughness: 0.7 });
+  mesh(new THREE.CylinderGeometry(1.05, 0.92, 1.0, 96, 1, true), tubM, [0, -0.25, 0], s.scene);
+  const inside = mesh(new THREE.CylinderGeometry(1.0, 0.88, 0.98, 96, 1, true), mat('#B07D4A', { rough: 0.8, extra: { side: THREE.BackSide } }), [0, -0.25, 0], s.scene);
+  const rim = mesh(new THREE.TorusGeometry(1.025, 0.035, 12, 96), mat('#D6A36A', { rough: 0.7 }), [0, 0.25, 0], s.scene); rim.rotation.x = Math.PI / 2;
+  const hoop = mat('#3B3F4C', { rough: 0.4, metal: 0.5 });
+  for (const [y, r] of [[0.08, 1.035], [-0.55, 0.965]]) { const t = mesh(new THREE.TorusGeometry(r, 0.035, 12, 96), hoop, [0, y, 0], s.scene); t.rotation.x = Math.PI / 2; }
+  // お湯
+  const water = mesh(new THREE.CircleGeometry(0.995, 96), new THREE.MeshStandardMaterial({ color: '#86DCEB', roughness: 0.12, transparent: true, opacity: 0.9 }), [0, 0.12, 0], s.scene);
+  water.rotation.x = -Math.PI / 2;
+  // 卵（顔とタオル）
+  const eggG = new THREE.Group(); s.scene.add(eggG);
+  const egg = mesh(new THREE.LatheGeometry(eggPoints(0, Math.PI), 96), mat('#F4E6CF', { rough: 0.6 }), [0, 0, 0], eggG);
+  eggG.position.set(-0.05, 0.42, 0.05); eggG.scale.setScalar(0.6); eggG.rotation.z = 0.08;
+  face(s.scene, egg, new THREE.Vector3(-0.05, 0.47, 0.05), { up: new THREE.Vector3(-Math.sin(0.08), Math.cos(0.08), 0), gap: 0.32, eyeY: 0.0, mouthY: -0.2, eye: 0.04, mouth: 0.06 });
+  const towelTex = canvasTex(256, 128, (g, w, h) => { g.fillStyle = '#FFFFFF'; g.fillRect(0, 0, w, h); g.fillStyle = '#5DA8E6'; g.fillRect(0, h * 0.62, w, h * 0.14); });
+  const towel = mesh(new THREE.BoxGeometry(0.58, 0.1, 0.4, 6, 2, 6), new THREE.MeshStandardMaterial({ map: towelTex, roughness: 0.95 }), [-0.11, 1.12, 0.02], s.scene);
+  towel.rotation.set(0.04, 0.4, 0.07);
+  // 湯気
+  const steam = new THREE.MeshStandardMaterial({ color: '#FFFFFF', roughness: 0.9, emissive: '#FFFFFF', emissiveIntensity: 0.35, transparent: true, opacity: 0.8 });
+  tube([[-0.75, 0.3, 0.2], [-0.88, 0.65, 0.2], [-0.72, 0.95, 0.2], [-0.86, 1.3, 0.2]], 0.065, steam, s.scene);
+  tube([[0.62, 0.3, 0.2], [0.75, 0.6, 0.2], [0.6, 0.92, 0.2], [0.74, 1.22, 0.2], [0.62, 1.5, 0.2]], 0.065, steam, s.scene);
+  // 65℃ の札
+  const signTex = canvasTex(320, 180, (g, w, h) => {
+    g.fillStyle = '#F7EBD2'; g.fillRect(0, 0, w, h);
+    g.fillStyle = '#26346B'; g.font = '118px "Dela Gothic One"'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('65℃', w / 2, h / 2 + 6);
+  });
+  const sg = new THREE.Group(); sg.position.set(1.12, -0.05, 0.55); sg.rotation.set(0, -0.35, 0.12); s.scene.add(sg);
+  mesh(new THREE.CylinderGeometry(0.03, 0.03, 1.2, 12), mat('#8A5A35'), [0, -0.2, -0.03], sg);
+  const board = mesh(new THREE.BoxGeometry(0.62, 0.35, 0.04), [mat('#C9935C'), mat('#C9935C'), mat('#C9935C'), mat('#C9935C'), new THREE.MeshStandardMaterial({ map: signTex, roughness: 0.8 }), mat('#C9935C')], [0, 0.38, 0], sg);
+  return s;
+}
+
+function mulberry(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+
+const LOGOS = [
+  { id: 'egg', name: '案1 ふたの開いた卵', tag: '断面', make: logoEgg, bg: BG.wakana, text: 'ゆで卵の上半分が、帽子のように持ち上がっている。黄身に動画と同じ点の目。「中を見せる」チャンネルなので、断面をそのまま顔にした。小さくしても「卵」と分かる。' },
+  { id: 'chef', name: '案2 雲の帽子の店主', tag: '人形', make: logoChef, bg: BG.ranou, text: '自前の人形の顔をした店主。コック帽に見えるのは雲で、頭から少し浮いている。0秒博士の「人形＋帽子」に近い型で、動画に店主を出すなら、そのまま顔になる。' },
+  { id: 'bowl', name: '案3 湯気の「？」', tag: '決定（2026-11-28）', make: logoBowl, bg: BG.ai, text: 'どんぶりの湯気が「？」の形に立つ。説明文の「料理の『なぜ？』を見せる」をそのまま形にした。温玉に点の目。小さな丸でも「？」が目立つ。これに決めて仕上げた（温玉の顔を大きく、米粒を寝かせ、「？」を太く）。' },
+  { id: 'noren', name: '案4 へんてこな暖簾', tag: '文字', make: logoNoren, bg: BG.shu, text: '「へんてこ」の暖簾。「て」の1枚だけ風でめくれて傾き、下から卵がのぞく。「食堂」がいちばん伝わる案。ただし小さな丸では文字が読みにくい。' },
+  { id: 'onsen', name: '案5 温泉たまご', tag: '料理の回から', make: logoOnsen, bg: BG.ai, text: 'タオルを頭にのせた卵が、65℃の湯おけにつかる。1本目の「温泉卵は65度」から。いちばんかわいく、キャラクターとして使い回せる。' },
+];
+
+// ---------- 描いて、丸に切り抜く ----------
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(1); renderer.setSize(SIZE, SIZE, false);
+renderer.setClearColor(0x000000, 0);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.NeutralToneMapping; renderer.toneMappingExposure = 1.0;
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+function lighten(hex, k) { const c = new THREE.Color(hex); c.lerp(new THREE.Color('#ffffff'), k); return '#' + c.getHexString(); }
+function compose(layer, bg) {
+  const c = document.createElement('canvas'); c.width = c.height = SIZE;
+  const g = c.getContext('2d');
+  const grad = g.createRadialGradient(SIZE * 0.42, SIZE * 0.36, 0, SIZE / 2, SIZE / 2, SIZE * 0.72);
+  grad.addColorStop(0, lighten(bg, 0.16)); grad.addColorStop(1, bg);
+  g.fillStyle = grad; g.fillRect(0, 0, SIZE, SIZE);
+  g.drawImage(layer, 0, 0);
+  return c.toDataURL('image/png');
+}
+
+const layers = {};
+let mode = 'auto';
+try { mode = localStorage.getItem('henteko-logo-bg') || 'auto'; } catch {}
+
+function paint() {
+  const list = document.getElementById('list');
+  list.textContent = '';
+  for (const L of LOGOS) {
+    const bg = mode === 'auto' ? L.bg : mode;
+    const url = compose(layers[L.id], bg);
+    const card = document.createElement('article'); card.className = 'card'; card.id = 'logo-' + L.id;
+    card.innerHTML = `
+      <img class="big" alt="${L.name}" src="${url}">
+      <div class="info">
+        <div class="tag">${L.tag}</div>
+        <h2>${L.name}</h2>
+        <p>${L.text}</p>
+        <div class="small">
+          <div class="feed light"><img class="s88" src="${url}" alt=""><span class="nm">へんてこ食堂</span></div>
+          <div class="feed dark"><img class="s88" src="${url}" alt=""><span class="nm">へんてこ食堂</span></div>
+          <div class="feed light"><img class="s24" src="${url}" alt=""><span class="nm">@henteko_shokudo</span></div>
+          <div class="feed dark"><img class="s24" src="${url}" alt=""><span class="nm">@henteko_shokudo</span></div>
+        </div>
+      </div>`;
+    list.appendChild(card);
+  }
+  document.querySelectorAll('.bar button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.bg === mode)));
+}
+
+document.querySelectorAll('.bar button').forEach((b) => b.addEventListener('click', () => {
+  mode = b.dataset.bg;
+  try { localStorage.setItem('henteko-logo-bg', mode); } catch {}
+  paint();
+}));
+
+const params = new URLSearchParams(location.search);
+const ONLY = params.get('only');
+
+async function main() {
+  try { await Promise.all([document.fonts.load('200px "Dela Gothic One"', 'へんてこ食堂65℃'), document.fonts.ready]); } catch {}
+  for (const L of LOGOS) {
+    if (ONLY && L.id !== ONLY) continue;
+    const { scene, camera } = L.make();
+    renderer.render(scene, camera);
+    const c = document.createElement('canvas'); c.width = c.height = SIZE;
+    c.getContext('2d').drawImage(renderer.domElement, 0, 0);
+    layers[L.id] = c;
+  }
+  if (ONLY) {
+    const L = LOGOS.find((x) => x.id === ONLY);
+    const img = new Image(); img.src = compose(layers[L.id], params.get('bg') || L.bg); img.id = 'only';
+    document.body.style.cssText = 'margin:0;background:#000';
+    document.body.replaceChildren(img);
+    document.title = 'done';
+    return;
+  }
+  paint();
+  window.__logos = { layers, LOGOS, compose };
+}
+main().catch((e) => { document.getElementById('list').textContent = '描けませんでした: ' + e.message; console.error(e); });
+</script>
