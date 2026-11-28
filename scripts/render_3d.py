@@ -1,4 +1,5 @@
-"""3D の背景で動画を作る（試作）。Blender で舞台を書き出し、声・字幕・クレジットと合わせる。
+"""3D の背景で動画を作る（Blender。D-037 より前の舞台用。新しい舞台は three.js の render_three.py）。
+Blender で舞台を書き出し、声・字幕・クレジットと合わせる。合成（compose）は render_three.py も使う。
 
     python scripts/render_3d.py -c shortshort 20261124-002                    # 全部書き出して合成
     python scripts/render_3d.py -c shortshort 20261124-002 --stills 1,21,39   # 下見：その秒のコマだけ PNG

@@ -311,6 +311,12 @@
   - Blender の `kit.py` の人形まわり（glb の読み込み、手足の IK、骨の向き `turn`、手を伸ばす・触る・持つ、座る・立つ・歩く、Mixamo の動き、表情・まばたき・口パク、色替え）を JavaScript に移す。Blender はキーフレーム、three.js は「時刻 t の姿」なので、キーの表を持って t で引く形にする。
   - 投稿済みの1本を three.js で作り直し、投稿した Blender 版と見比べて、同じ水準になるかを確かめる。
   - そろったら、runbook とスキル（make-shorts など）の 3D の手順を three.js にする。
+- 移した結果（2026-11-28）：
+  - `scripts/three/kit/` に分けた：`core.js`（キー `Keys`・`Animator`、舞台の準備、文字の板）、`kitchen.js`（料理）、`people.js`（人形）、`room.js`（椅子・机）。
+  - 人形：glb の読み込み・身長合わせ、手足の IK（2本の骨を解く。ひじ・ひざは pole の側）、手の向き、物を持つ、`turn`、`stand` / `seat` / `walk`、`face` / `jump` / `show`、表情・まばたき・口パク、着替え。キーの決まりは Blender の F カーブと同じ（コマにそろう、BEZIER は山と谷で止まる、`hold` で 0.5 秒前まで止める）なので、Blender の舞台は数字をそのまま写せる。Mixamo の動き（`play` / `bake`）は投稿した舞台で使っていなかったので、まだ移していない。
+  - 確かめ：投稿済みの「ため息の値段」（20261126-001、53秒）を `scripts/three/20261126-001.js` に移し、投稿した Blender の動画と並べた（`work/20261126-001/compare.mp4`。左が Blender、右が three.js）。段取り・人形の動き・カメラ・瓶の受け渡し・歩いて出ていく・名前と値札が見えるところまで、ほぼ同じになった。書き出しは描画 約50秒 + 合成 約15秒（Blender は1本 8〜12 分）。座る・立つ・歩く・持つ・表情は `scripts/three/people_check.js` で4体とも確かめた。
+  - 見た目を Blender にそろえた方法：Blender の「AgX - Medium High Contrast」は、three.js の AgX に log の空間でコントラスト 1.25 を足した `tone: 'agx-mhc'`（露出 1.5）で近づけた（明るさの分布の 10・50・90% と色の濃さを、投稿した動画のコマと数字で比べた）。光は Blender の W から換算し、1/π をかける。ランプの笠のように光を遮る物があるときは、その光に影を付ける（付けないと夜の場面が明るいまま）。ぼかしは、カメラのレンズの数字（32mm・f/4）から、ピントの距離ごとに量を計算する（BokehPass のままでは引きの画もぼける）。
+  - 違いが残るところ：Blender の木目（ノイズ）と three.js の木目（線）は模様が違う。夜の場面と、顔の寄りの背景は、Blender のほうが少し暗く、ぼけも強い。
 - 残すもの：人形を作る `scripts/blender/make_characters.py`（D-031）は Blender のまま。一度作れば済み、three.js が読むのはその glb。投稿済みの Blender の舞台（`scripts/blender/*.py`）と `render_3d.py` は、移し終えるまで消さない。
 
 ## 未決定

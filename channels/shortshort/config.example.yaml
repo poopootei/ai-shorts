@@ -78,7 +78,12 @@ render:
   credit_margin: 40         # 左端からの px
   credit_y_ratio: 0.06      # 上端からの割合
 
-# 3D の背景（試作。scripts/render_3d.py）。舞台は scripts/blender/{id}.py に物語ごとに書く
+# 3D の舞台（scripts/render_three.py。D-037）。舞台は scripts/three/{id}.js に物語ごとに書く
+three:
+  dir: D:/prj/ai-shorts/tools/three   # three 0.187.0（MIT、npm）。tools/ は git に入れない
+  browser: C:/Program Files/Google/Chrome/Application/chrome.exe   # ヘッドレスで WebGL を描く（入っている Chrome）
+
+# Blender の 3D（D-037 より前。scripts/render_3d.py）。投稿済みの舞台 scripts/blender/{id}.py を書き出し直すときだけ
 blender:
   exe: D:\blender\blender.exe   # Blender 5.2 LTS（ポータブル版）
   samples: 16                   # EEVEE のサンプル数。多いほどきれいで遅い

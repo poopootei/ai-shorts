@@ -1,13 +1,15 @@
-"""3D の映像を three.js で作る（試作。Blender の render_3d.py と見比べるため。docs/decisions.md D-036）。
+"""3D の舞台を three.js で書き出し、声・字幕と合わせる（docs/decisions.md D-036・D-037。Blender の render_3d.py の代わり）。
 
     python scripts/render_three.py -c cooking 20261128-001                    # 全部書き出して合成
     python scripts/render_three.py -c cooking 20261128-001 --stills 3,12,30   # 下見：その秒のコマだけ PNG
     python scripts/render_three.py -c cooking 20261128-001 --compose-only     # コマはそのまま、合成だけやり直す
     python scripts/render_three.py -c cooking 20261128-001 --adopt            # three.js 版を video.mp4 にする（このあと qa）
+    python scripts/render_three.py -c shortshort 20261126-001 --scene people_check --stills 1,3   # 別の舞台を、その id の時刻で下見
 
 しくみ：Python が手元だけの小さな HTTP サーバー（127.0.0.1）を立て、入っている Chrome をヘッドレスで開く。
 ページ（scripts/three/runner.js）が舞台 scripts/three/{id}.js を読み、t = コマ / fps の時刻で1コマずつ描いて
 JPEG をサーバーへ送る。外へは通信しない。three.js は config の three.dir（tools/three）から配る。
+部品は scripts/three/kit/（core / people / room / kitchen）。書き方は docs/runbook.md 3-3b。
 
 入力：work/{id}/timing.json、mix.wav、subs.ass、舞台 scripts/three/{id}.js
 出力：work/{id}/three/frames/####.jpg → work/{id}/video_three.mp4（video.mp4 は上書きしない）

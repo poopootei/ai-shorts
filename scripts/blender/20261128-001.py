@@ -40,7 +40,7 @@ scene.world.node_tree.nodes["Background"].inputs["Strength"].default_value = 0.5
 ROOT = kit.empty("root", rot=(math.pi / 2, 0, 0))   # three.js の座標（Y が上）→ Blender（Z が上）
 
 
-# ---- 数と時間（three.js の kit.js と同じ） ----------------------------------------
+# ---- 数と時間（three.js の kit/core.js と同じ） ----------------------------------------
 def clamp(x, a=0.0, b=1.0):
     return np.minimum(b, np.maximum(a, x))
 

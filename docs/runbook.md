@@ -90,30 +90,29 @@ Claude Code で作業するときは、`.claude/skills/` のスキル（下の�
 2. ID で取る：`.venv\Scripts\python scripts\fetch_stock_images.py --id <id> --query "id:<ID1>" --query "id:<ID2>" --query "id:<ID3>"`
    - 出典とライセンスは `work/<id>/images.json` に残る。
 
-### 3-3b. 3D の舞台（visual: 3d の物語。D-027・D-028）
+### 3-3b. 3D の舞台（visual: 3d の物語。three.js。D-027・D-028・D-037）
 - 3D に向く話：場所がひとつか2つ、人が3人まで、動きが部品にあるもの（座る・立つ・歩く・手を物にのせる・物を持つ・うなずく／首をかしげる）、小物が箱・瓶・札くらいの形。向かない話：人ごみ（満員電車・行列・店の客）、場所をいくつも移る話、宇宙・動物など部品にないもの。
-- 準備（一度だけ）：Blender 5.2 LTS を `D:\blender` に置き、`config.yaml` に `blender:`（`config.example.yaml` を写す）を足す。足していなければ `--blender D:\blender\blender.exe` を付ける。
+- 準備（一度だけ）：three.js（npm の three、MIT）を `D:\prj\ai-shorts\tools\three` に置く（`build/` と `examples/jsm/`）。書き出しは入っている Chrome をヘッドレスで使う。チャンネルの `config.yaml` に `three:`（`dir` と `browser`。`config.example.yaml` を写す）を足す。
 - 流れ：
   1. `.venv\Scripts\python -m ai_shorts -c <ch> all --id <id>`：3D の物語は tts → subs → render（声・BGM・字幕）で止まる。背景画像は選ばない。
-  2. 舞台 `scripts/blender/<id>.py` を書く（部品は `scripts/blender/kit.py`、例は既存の舞台）。
-  3. 下見：`.venv\Scripts\python scripts\render_3d.py -c <ch> <id> --stills 1,10,20,30 --scale 40` → `work/<id>/3d/still_*.png` を見て直す（数秒〜2分）。
-  4. 全編：`.venv\Scripts\python scripts\render_3d.py -c <ch> <id>` → `work/<id>/video_3d.mp4`（1本 8〜12 分）。
-  5. 採用：`... render_3d.py -c <ch> <id> --adopt` → `qa`。qa は、3D の物語で 3D 版を採用していないと「映像」で NG にする。
+  2. 舞台 `scripts/three/<id>.js` を JavaScript で書く。部品は `scripts/three/kit/`（下）。手本は `scripts/three/20261126-001.js`（人形2人の店。Blender の版から移したもの）と `scripts/three/people_check.js`（座る・立つ・歩く・持つ・表情）。
+  3. 下見：`.venv\Scripts\python scripts\render_three.py -c <ch> <id> --stills 1,10,20,30` → `work/<id>/three/still_*.png` を見て直す（全解像度で数秒）。
+  4. 全編：`... render_three.py -c <ch> <id>` → `work/<id>/video_three.mp4`（53秒の動画で、描画 約50秒 + 合成 約15秒）。
+  5. 採用：`... render_three.py -c <ch> <id> --adopt` → `qa`。qa は、3D の物語で 3D 版を採用していないと「映像」で NG にする。
 - 静止画で作った物語を 3D に作り直すときも同じ（`--adopt` が前の版を `video_static.mp4` に残す）。
-- 人形は自前の4体（D-031）を使う：`kit.person("young_man")`（ほかに young_woman / old_man / old_woman）。これが標準。説明文に「映像：」は書かない（表記の義務がない。D-035）。
-  - 既存の4本の舞台（20261123-007・008、20261124-002・003）は D-031 より前の Quaternius の人形（`casual_man.glb`）。段取りの手本にはしてよいが、人形はそこから写さない。自前の人形の使い方の手本は `scripts/blender/people_check.py`。
-  - 服の色を物語ごとに変える：`kit.person("young_man", "me", colors={"top": (0.1, 0.2, 0.5)})`（材質は skin / hair / brow / top / inner / bottom / shoes / detail）。
-  - 表情：`c.expr(F(t), smile=1)`（blink / smile / open / surprise / angry / sad。0 で戻す）、`c.blinks(1, F(終わり))`、セリフの口パク `c.talk(F(t0), F(t1))`。
-  - 人形を直す・足す：`scripts/blender/make_characters.py` の SPECS を直して書き出す → `scripts/blender/people_check.py --out <フォルダ>` で座る・立つ・歩く・表情を下見し、ひじ・ひざの向き（POLES の行）を確かめる。
+- 舞台のしくみ：`build(ctx)` で `{ scene, camera, update(t), render }` を返す。`update(t)` は時刻 t の姿をそのまま作る（前のコマに頼らない）。動きは t 秒にキーを打って書く（`kit/core.js` の `Keys`。Blender の F カーブと同じ決まり：コマにそろう、BEZIER / LINEAR / CONSTANT、`hold` で動き出す 0.5 秒前まで止める）。物の出し入れは `Animator.show(obj, t, on)`、材質・光の値は `anim.keys(初めの値, 当てはめ方).key(t, 値)`。
+- 部品（`scripts/three/kit/`）：
+  - `core.js`：数と時間、`Keys` / `Animator`、`setupStage`（光・トーンマップ・ぼかし）、手続きのテクスチャ（木目・タイル）、文字の板 `textPlane`（先に `loadFont()`）、湯気・きらめき。
+  - `people.js`：人形。`person("young_woman", "me", { colors: { top: lin(0.1, 0.2, 0.5) } })`、`stand` / `seat` / `walk`、`reach` / `hang` / `touch` / `hold`（物は握る軸を +Y、指先の向きを -Z に作る）、`turn("spine" | "neck" | "head", t, { pitch, yaw, roll })`、`face` / `jump` / `show`、表情 `expr(t, { smile: 1 })`・`blinks`・`talk`、着替え `dress(t, "top", 色)`。座標は three.js（Y が上）、人形の向き基準は (前, 左, 上)、向き 0 で +X。
+  - `room.js`：椅子・机。`kitchen.js`：料理の道具（料理のチャンネル）。
+- 人の話の見た目（Blender の頃にそろえた。D-037）：`setupStage({ tone: 'agx-mhc', exposure: 1.5, lights: false, env: 0 })` にし、光は舞台で置く。Blender の数字から：面光源は `RectAreaLight`（強さ W/(π×面積)）、影のほしい面光源はスポット（W/π）、点光源は W/(4π)。どれも 1/π をかける。まわりの光は world の色の `AmbientLight`（強さ π）。ぼかしは `lens: { mm: 32, fstop: 4 }` でカメラと同じ数字にする。光を遮るもの（ランプの笠など）は、その光に `castShadow` を付ける。色はリニアの RGB を `lin(r, g, b)` で書く。
+- 人形は自前の4体（D-031）を使う。説明文に「映像：」は書かない（表記の義務がない。D-035）。人形を直す・足すのは Blender のまま：`scripts/blender/make_characters.py` の SPECS を直して glb に書き出し、`people_check.js` で下見する。
+- Mixamo の動き（`play` / `bake`）は、まだ three.js に移していない（投稿した舞台で使っていなかった）。使うときに `kit/people.js` に足す。
+- つまずいたところ：InstancedMesh は最初のコマの置き場所で見える範囲が決まり、動かすと消える → `frustumCulled = false`（人形も同じ）。GTAOPass は MSAA の描画先と合わせると黒い四角が出る（使わない）。料理は AgX だと色が薄くなる（Neutral）。BokehPass のぼけはピントからの距離に比例するので、そのままだと引きの画もぼける（`lens` で計算する）。
 
-### 3-3c. three.js の舞台（試作。料理のチャンネル。D-036）
-- 準備（一度だけ）：three.js（npm の three、MIT）を `D:\prj\ai-shorts\tools\three` に置く（`build/` と `examples/jsm/`）。書き出しは入っている Chrome をヘッドレスで使う。`config.yaml` の `three.dir` と `three.browser` で指す。
-- 流れは 3-3b と同じで、舞台を `scripts/three/<id>.js` に JavaScript で書く（部品は `scripts/three/kit.js`）。舞台は `build()` で `{ scene, camera, update(t), render }` を返し、`update(t)` は時刻 t の姿をそのまま作る（前のコマに頼らない）。
-  - 下見：`.venv\Scripts\python scripts\render_three.py -c <ch> <id> --stills 1,10,20,30` → `work/<id>/three/still_*.png`（全解像度で数秒）
-  - 全編：`... render_three.py -c <ch> <id>` → `work/<id>/video_three.mp4`（33秒の動画で、描画 約40秒 + 合成 約15秒）
-  - 採用：`... render_three.py -c <ch> <id> --adopt` → `qa`
-- つまずいたところ：InstancedMesh（具・米粒）は最初のコマの置き場所で見える範囲が決まり、動かすと消える → `frustumCulled = false`。GTAOPass は MSAA の描画先と合わせると黒い四角が出る（使わない）。AgX のトーンマップは料理の色が薄くなる（Neutral にした）。
-- Blender で同じ舞台を作るときは、three.js と同じ座標を使い、ルートの空を X 軸で +90° 回してその子にする（`scripts/blender/20261128-001.py`）。カメラの向きは to_track_quat（Z が上とみなす）ではなく、Y を上にして自分で計算する。
+#### Blender の舞台（D-037 より前。読むだけ）
+- 投稿済みの舞台は `scripts/blender/<id>.py`（部品は `scripts/blender/kit.py`）で、`scripts/render_3d.py` で書き出していた（1本 8〜12 分）。新しい舞台は three.js で書く。段取り（文の時刻と動き・カメラ）の手本にはしてよい。Blender の座標（Z が上）は `B(x, y, z) = (x, z, -y)` で three.js に直せる（`20261126-001.js` の頭）。
+- 料理のオムライス（`scripts/blender/20261128-001.py`）は、three.js と比べるために作ったもの（D-036）。
 
 ### 3-4. 合成
 - `.venv\Scripts\python -m ai_shorts -c <ch> all --id <id>`（tts → subs → render → qa）
