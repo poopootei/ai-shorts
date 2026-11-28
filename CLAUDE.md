@@ -11,7 +11,7 @@
 | `shortshort` | [ショートショートの世界へ](https://www.youtube.com/@ショートショートの世界へ)（約1分の朗読ショートショート） | 運用中 |
 | `nihongo` | 物語で学ぶ日本語（海外の日本語学習者向け。レッスン形式） | 試作中（D-022） |
 | `aozora` | 青空文庫の紹介（日本向け） | 休止（D-021） |
-| `cooking` | 料理（作る過程を 3D で見せ、最後に完成。実在と架空の料理） | 試作中（D-036） |
+| `cooking` | へんてこ食堂（料理の「なぜ？」を 3D で見せ、最後に作りすぎる。実在と架空の料理） | 準備中（D-036・D-038） |
 
 - コマンドとスクリプトには、必ず `-c <ch>`（`--channel <ch>`）を付ける。例：`python -m ai_shorts -c shortshort status`、`python scripts/check_story.py -c nihongo <id>`。
 - `stories/`・`scenes/`（3D の舞台）・`work/`・`ready/`・`upload/`・`posted/`・`rejected/`・`config.yaml`・`secrets/` は、どれも `channels/<ch>/` の中にある。docs やスキルでこれらのパスを書くときは、チャンネルのフォルダから見たもの。
