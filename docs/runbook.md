@@ -102,7 +102,7 @@ Claude Code で作業するときは、`.claude/skills/` のスキル（下の�
 - 静止画で作った物語を 3D に作り直すときも同じ（`--adopt` が前の版を `video_static.mp4` に残す）。
 - 舞台のしくみ：`build(ctx)` で `{ scene, camera, update(t), render }` を返す。`update(t)` は時刻 t の姿をそのまま作る（前のコマに頼らない）。動きは t 秒にキーを打って書く（`kit/core.js` の `Keys`。Blender の F カーブと同じ決まり：コマにそろう、BEZIER / LINEAR / CONSTANT、`hold` で動き出す 0.5 秒前まで止める）。物の出し入れは `Animator.show(obj, t, on)`、材質・光の値は `anim.keys(初めの値, 当てはめ方).key(t, 値)`。
 - 部品（`scripts/three/kit/`）：
-  - `core.js`：数と時間、`Keys` / `Animator`、`setupStage`（光・トーンマップ・ぼかし）、手続きのテクスチャ（木目・タイル）、文字の板 `textPlane`（先に `loadFont()`）、湯気・きらめき。
+  - `core.js`：数と時間、`Keys` / `Animator`、`setupStage`（光・トーンマップ・ぼかし）、手続きのテクスチャ（木目・タイル）、文字の板 `textPlane`（先に `loadFont()`。看板・値札には `maxWidth` を付けて、はみ出したら縮める）、湯気・きらめき。
   - `people.js`：人形。`person("young_woman", "me", { colors: { top: lin(0.1, 0.2, 0.5) } })`、`stand` / `seat` / `walk`、`reach` / `hang` / `touch` / `hold`（物は握る軸を +Y、指先の向きを -Z に作る）、`turn("spine" | "neck" | "head", t, { pitch, yaw, roll })`、`face` / `jump` / `show`、表情 `expr(t, { smile: 1 })`・`blinks`・`talk`、着替え `dress(t, "top", 色)`。座標は three.js（Y が上）、人形の向き基準は (前, 左, 上)、向き 0 で +X。
   - `room.js`：椅子・机。`kitchen.js`：料理の道具（料理のチャンネル）。
 - 人の話の見た目（Blender の頃にそろえた。D-037）：`setupStage({ tone: 'agx-mhc', exposure: 1.5, lights: false, env: 0 })` にし、光は舞台で置く。Blender の数字から：面光源は `RectAreaLight`（強さ W/(π×面積)）、影のほしい面光源はスポット（W/π）、点光源は W/(4π)。どれも 1/π をかける。まわりの光は world の色の `AmbientLight`（強さ π）。ぼかしは `lens: { mm: 32, fstop: 4 }` でカメラと同じ数字にする。光を遮るもの（ランプの笠など）は、その光に `castShadow` を付ける。色はリニアの RGB を `lin(r, g, b)` で書く。

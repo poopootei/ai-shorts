@@ -71,8 +71,8 @@ export async function build({ renderer, timing, W, H, fps, log }) {
     return o;
   };
   const group = (loc = [0, 0, 0], parent = scene) => { const g = new THREE.Group(); g.position.copy(B(...loc)); parent.add(g); return g; };
-  const text = (body, size, loc, color, parent = scene) => {
-    const o = textPlane(body, size, { color: lin(...color) });
+  const text = (body, size, loc, color, parent = scene, maxWidth = null) => {
+    const o = textPlane(body, size, { color: lin(...color), maxWidth });
     o.position.copy(B(...loc));
     parent.add(o);
     return o;
@@ -102,7 +102,7 @@ export async function build({ renderer, timing, W, H, fps, log }) {
 
   // 看板「ため息 買い取ります」
   box([1.5, 0.04, 0.34], [sx, 1.99, 2.3], M.sign);
-  text('ため息　買い取ります', 0.17, [sx, 1.965, 2.3], [0.95, 0.90, 0.78]);
+  text('ため息　買い取ります', 0.17, [sx, 1.965, 2.3], [0.95, 0.90, 0.78], scene, 1.36);   // 看板の幅 1.5 の内側
 
   // カウンター
   const CX = 1.05, CY = 0.45, CTOP = 0.95;

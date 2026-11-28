@@ -412,8 +412,9 @@ export async function loadFont(file = 'KleeOne-SemiBold.ttf') {
 }
 
 /** 文字の板（日本語可。中央寄せ）。size は文字の大きさ（Blender の text の size と同じ）。
- * 板は XY 面で、文字は +Z の側から読める。先に loadFont() しておく */
-export function textPlane(body, size, { color = 0xffffff, file = 'KleeOne-SemiBold.ttf', rough = 0.7 } = {}) {
+ * 板は XY 面で、文字は +Z の側から読める。先に loadFont() しておく。
+ * maxWidth（m）を付けると、文字の横幅がそれを超えるときだけ、収まるまで全体を縮める（看板・値札からはみ出さない） */
+export function textPlane(body, size, { color = 0xffffff, file = 'KleeOne-SemiBold.ttf', rough = 0.7, maxWidth = null } = {}) {
   const family = _fonts[file];
   if (!family) throw new Error(`フォント ${file} を先に loadFont() してください`);
   const px = 160;
@@ -430,6 +431,8 @@ export function textPlane(body, size, { color = 0xffffff, file = 'KleeOne-SemiBo
   const tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.anisotropy = 8;
-  return new THREE.Mesh(new THREE.PlaneGeometry(w / px * size, h / px * size),
+  const textW = (w - px * 0.2) / px * size;
+  const k = maxWidth && textW > maxWidth ? maxWidth / textW : 1;
+  return new THREE.Mesh(new THREE.PlaneGeometry(w / px * size * k, h / px * size * k),
     new THREE.MeshStandardMaterial({ color, map: tex, transparent: true, alphaTest: 0.3, roughness: rough }));
 }
