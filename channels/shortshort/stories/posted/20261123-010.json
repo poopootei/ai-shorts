@@ -38,5 +38,40 @@
       "event": "posted",
       "platform": "youtube"
     }
-  ]
+  ],
+  "meta": {
+    "made": {
+      "created_at": "2026-11-25T21:05:09+09:00",
+      "duration": 48.97,
+      "voice": {
+        "voice": "ofutonp",
+        "engine": "coeiroink",
+        "style_id": 2,
+        "credit": "COEIROINK:おふとんP",
+        "speed": 1.0,
+        "intonation_scale": 1.0
+      },
+      "visual": "images",
+      "hook": "スマホが勝手に案内を",
+      "tags": [
+        "ショートショート",
+        "朗読",
+        "日常",
+        "ほっこり"
+      ],
+      "pattern": "",
+      "ending": "",
+      "cta": "なし",
+      "images": {
+        "count": 3,
+        "source": "openverse"
+      },
+      "bgm": {
+        "key": "(既定)",
+        "file": "2_rain_window.wav"
+      },
+      "lufs": -14.2,
+      "backfilled": "2026-11-28"
+    }
+  }
 }

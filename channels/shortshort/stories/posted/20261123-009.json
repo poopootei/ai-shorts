@@ -37,5 +37,39 @@
       "event": "posted",
       "platform": "youtube"
     }
-  ]
+  ],
+  "meta": {
+    "made": {
+      "created_at": "2026-11-25T21:04:47+09:00",
+      "duration": 45.1,
+      "voice": {
+        "voice": "ofutonp_yorokobi",
+        "engine": "coeiroink",
+        "style_id": 21,
+        "credit": "COEIROINK:おふとんP",
+        "speed": 1.0,
+        "intonation_scale": 1.0
+      },
+      "visual": "images",
+      "hook": "値札は、うそをつかない",
+      "tags": [
+        "ショートショート",
+        "朗読",
+        "ブラックユーモア"
+      ],
+      "pattern": "",
+      "ending": "",
+      "cta": "なし",
+      "images": {
+        "count": 3,
+        "source": "openverse"
+      },
+      "bgm": {
+        "key": "(既定)",
+        "file": "2_rain_window.wav"
+      },
+      "lufs": -14.1,
+      "backfilled": "2026-11-28"
+    }
+  }
 }

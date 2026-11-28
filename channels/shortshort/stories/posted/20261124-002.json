@@ -42,5 +42,38 @@
       "event": "posted",
       "platform": "youtube"
     }
-  ]
+  ],
+  "meta": {
+    "made": {
+      "created_at": "2026-11-25T21:07:50+09:00",
+      "duration": 50.29,
+      "voice": {
+        "voice": "ofutonp_kanashimi",
+        "engine": "coeiroink",
+        "style_id": 9,
+        "credit": "COEIROINK:おふとんP",
+        "speed": 1.0,
+        "intonation_scale": 1.0
+      },
+      "visual": "3d",
+      "hook": "妻が嘘発見器を買った",
+      "tags": [
+        "ショートショート",
+        "朗読"
+      ],
+      "pattern": "",
+      "ending": "",
+      "cta": "なし",
+      "scene": {
+        "file": "scenes/20261124-002.js",
+        "sha1": ""
+      },
+      "bgm": {
+        "key": "(既定)",
+        "file": "2_rain_window.wav"
+      },
+      "lufs": -14.2,
+      "backfilled": "2026-11-28"
+    }
+  }
 }
