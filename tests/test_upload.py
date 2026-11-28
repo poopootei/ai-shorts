@@ -204,7 +204,7 @@ def test_cli_all_dry_run(project, monkeypatch, capsys):
 
 
 def test_schedule_respects_min_lead_days(project):
-    # 公開の2日以上前に上げる（Content ID を Studio で見るため。D-037）
+    # 公開の2日以上前に上げる（Content ID を Studio で見るため。D-042）
     project.config["youtube"]["min_lead_days"] = 2
     assert upload.schedule(project, 2, MORNING) == [
         dt.datetime(2026, 11, 22, 18, 0, tzinfo=JST), dt.datetime(2026, 11, 23, 18, 0, tzinfo=JST)]

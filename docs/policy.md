@@ -27,7 +27,7 @@
 
 | 素材 | 方針 |
 |---|---|
-| 声 | COEIROINK / VOICEVOX（D-011・D-034・D-036）。声ごとに規約を確認し、`config.yaml` の `credit` に規約どおりの表記を書く（説明文と画面に出る） |
+| 声 | COEIROINK / VOICEVOX（D-011・D-034・D-041）。声ごとに規約を確認し、`config.yaml` の `credit` に規約どおりの表記を書く（説明文と画面に出る） |
 | 画像 | ローカルで生成。商用利用できるモデルのみ（decisions.md にライセンスを記録） |
 | フォント | 動画への埋め込みが許可されたもの（OFL など） |
 | BGM | 自作のみ。詳細は bgm.md |
@@ -36,4 +36,4 @@
 ## 投稿
 
 - 予約投稿で、まとめて上げて毎日決まった時間に公開する。`python -m ai_shorts -c <ch> upload` で上げる（decisions.md D-015）。YouTube Studio から手で上げてもよい。
-- 投稿するのはユーザーが動画CHECK で OK したものだけ。OK すると予約投稿される（auto_upload、D-037）。動画CHECK を通さない投稿や、定期実行で勝手に投稿する仕組みは作らない。YouTube Data API で使う権限は `youtube.upload` だけ。
+- 投稿するのはユーザーが動画CHECK で OK したものだけ。OK すると予約投稿される（auto_upload、D-042）。動画CHECK を通さない投稿や、定期実行で勝手に投稿する仕組みは作らない。YouTube Data API で使う権限は `youtube.upload` だけ。

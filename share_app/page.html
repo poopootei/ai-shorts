@@ -1,0 +1,305 @@
+<title>投稿の受け渡し</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700;900&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+/* 1 列のカード。タブレットで縦に流し読み、手を動かすのはカードの下のボタンだけ。
+   文字は動画の字幕と同じ Noto Sans JP（見出しは Black）。 */
+:root {
+  --bg: #eef1f4; --card: #ffffff; --fg: #18202b; --muted: #5d6877; --line: #d5dbe3;
+  --accent: #1f6f8b; --accent-fg: #ffffff; --ok: #2c7a4b; --warn: #a1521b; --chip: #e3eaf0;
+  --font: "Noto Sans JP", "Hiragino Sans", "Yu Gothic", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --r: 10px;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #11161d; --card: #1a212b; --fg: #e6ebf1; --muted: #9aa6b5; --line: #2c3643;
+  --accent: #4fa8c7; --accent-fg: #0c1218; --ok: #5cc08a; --warn: #e3965c; --chip: #243040; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #11161d; --card: #1a212b; --fg: #e6ebf1; --muted: #9aa6b5; --line: #2c3643;
+  --accent: #4fa8c7; --accent-fg: #0c1218; --ok: #5cc08a; --warn: #e3965c; --chip: #243040; color-scheme: dark }
+body { background: var(--bg); color: var(--fg); font-family: var(--font); font-size: 16px; line-height: 1.6;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 16px 48px; }
+[hidden] { display: none !important; }
+main { max-width: 680px; margin: 0 auto; display: grid; gap: 20px; }
+h1 { font-weight: 900; font-size: 22px; margin: 0; text-wrap: balance; }
+h2 { font-weight: 900; font-size: 18px; margin: 8px 0 0; }
+header { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.muted { color: var(--muted); font-size: 13px; }
+.mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+nav { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 2px; }
+nav button { font: inherit; padding: 8px 16px; border-radius: 99px; border: 1px solid var(--line); background: var(--card);
+  color: var(--fg); white-space: nowrap; cursor: pointer; }
+nav button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-fg); }
+nav .n { margin-left: 6px; font-size: 13px; opacity: .8; }
+.notice { border: 1px solid var(--warn); color: var(--warn); border-radius: var(--r); padding: 10px 14px; font-size: 14px; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: var(--r); padding: 16px; display: grid; gap: 12px; min-width: 0; }
+.card.done { opacity: .62; }
+.head { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+.title { font-weight: 700; font-size: 18px; }
+video { width: 100%; max-width: 100%; aspect-ratio: 9 / 16; max-height: 70vh; background: #000; border-radius: 8px; }
+.facts { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { background: var(--chip); border-radius: 6px; padding: 2px 8px; font-size: 13px; }
+.len { display: grid; gap: 4px; }
+.bar { height: 6px; border-radius: 3px; background: var(--chip); overflow: hidden; }
+.bar i { display: block; height: 100%; background: var(--accent); }
+.copy { display: grid; gap: 4px; min-width: 0; }
+.copy .row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.copy label { font-size: 13px; color: var(--muted); }
+textarea, input { font: inherit; width: 100%; box-sizing: border-box; border: 1px solid var(--line); border-radius: 8px;
+  padding: 8px 10px; background: var(--bg); color: var(--fg); }
+textarea { resize: vertical; }
+.btns { display: flex; gap: 8px; flex-wrap: wrap; }
+.btn { font: inherit; font-weight: 700; padding: 10px 16px; border-radius: 8px; border: 1px solid var(--accent);
+  background: var(--accent); color: var(--accent-fg); cursor: pointer; }
+.btn.sub { background: transparent; color: var(--accent); }
+.btn.small { padding: 4px 12px; font-size: 14px; font-weight: 400; }
+.btn:disabled { opacity: .45; cursor: default; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+form { display: grid; gap: 8px; border-top: 1px dashed var(--line); padding-top: 12px; }
+.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; }
+.field { display: grid; gap: 2px; font-size: 13px; color: var(--muted); }
+.check { display: flex; gap: 8px; align-items: center; font-size: 14px; }
+.check input { width: auto; }
+.sent { border-left: 4px solid var(--ok); padding: 6px 12px; font-size: 14px; display: grid; gap: 6px; }
+.sent b { color: var(--ok); }
+.posted { display: grid; gap: 10px; }
+.prow { background: var(--card); border: 1px solid var(--line); border-radius: var(--r); padding: 12px 16px; display: grid; gap: 8px; }
+.stats { overflow-x: auto; }
+.stats table { border-collapse: collapse; font-size: 13px; min-width: 100%; }
+.stats th, .stats td { padding: 4px 8px; border-bottom: 1px solid var(--line); text-align: right; white-space: nowrap; }
+.stats th:first-child, .stats td:first-child { text-align: left; }
+.empty { color: var(--muted); padding: 24px 0; text-align: center; }
+.toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+  background: var(--fg); color: var(--bg); padding: 8px 16px; border-radius: 99px; font-size: 14px; }
+@media (prefers-reduced-motion: no-preference) { .toast { transition: opacity .2s; } }
+</style>
+
+<main>
+  <header>
+    <h1 id="h1">投稿待ち</h1>
+    <span class="muted" id="built"></span>
+  </header>
+  <nav id="tabs" aria-label="チャンネル"></nav>
+  <div class="notice" id="nodb" hidden>記録の送信ができません（claude.ai にログインして開いてください）。動画の保存とコピーは使えます。</div>
+  <section id="pending" aria-label="投稿待ち"></section>
+  <section aria-labelledby="posted-h">
+    <h2 id="posted-h">投稿したものの数字</h2>
+    <p class="muted">YouTube Studio の数字（1週間後など）を入れておくと、次の動画づくりで見比べます。</p>
+    <div class="posted" id="posted"></div>
+  </section>
+  <p class="muted">「投稿した」「ボツ」と数字は、ここに送っておくだけです。Claude に「受け渡しを同期して」と頼むと記録に入り、この画面が新しくなります。</p>
+</main>
+<div class="toast" id="toast" hidden></div>
+
+<script type="application/json" id="data">/*DATA*/</script>
+<script>
+(() => {
+  const DATA = JSON.parse(document.getElementById("data").textContent);
+  const STAT = DATA.stat_fields;            // {views: "再生数", ...}
+  const MAX = DATA.max_seconds || 59;
+  const state = { ch: "", marks: {}, stats: {}, db: null, dl: null };
+
+  // --- 小さな部品 -----------------------------------------------------------
+  function h(tag, attrs, ...kids) {
+    const el = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs || {})) {
+      if (v === null || v === undefined || v === false) continue;
+      if (k === "on") for (const [ev, fn] of Object.entries(v)) el.addEventListener(ev, fn);
+      else if (k === "text") el.textContent = v;
+      else el.setAttribute(k, v === true ? "" : String(v));
+    }
+    for (const kid of kids.flat()) if (kid !== null && kid !== undefined && kid !== false)
+      el.append(kid instanceof Node ? kid : document.createTextNode(String(kid)));
+    return el;
+  }
+  let toastTimer;
+  function toast(msg) {
+    const t = document.getElementById("toast");
+    t.textContent = msg; t.hidden = false;
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.hidden = true; }, 2600);
+  }
+  const today = () => { const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 10); };
+  const key = (ch, id) => `${ch}__${id}`;
+  const fmtTime = (iso) => { if (!iso) return ""; const d = new Date(iso);
+    return isNaN(d) ? iso : `${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`; };
+  const voiceName = (m) => m && m.voice ? (m.voice.credit || m.voice.voice || "") + (m.voice.speed && m.voice.speed !== 1 ? `（速さ ${m.voice.speed}）` : "") : "";
+  const safeUrl = (u) => typeof u === "string" && u.startsWith("https://") ? u : "";
+
+  async function copyText(text, ta) {
+    try { await navigator.clipboard.writeText(text); toast("コピーしました"); }
+    catch (e) { ta.focus(); ta.select(); toast("文字を選びました。長押しでコピーしてください"); }
+  }
+
+  async function saveVideo(btn, ch, id) {
+    if (!state.dl) { toast("この画面では保存できません。動画を長押しして保存してください"); return; }
+    const label = btn.textContent; btn.disabled = true; btn.textContent = "準備しています…";
+    try {
+      const blob = await (await fetch(`v/${ch}/${id}.mp4`)).blob();
+      await state.dl.save({ filename: `${id}.mp4`, data: blob });
+      toast("保存しました");
+    } catch (e) {
+      toast(e && e.code === "declined" ? "保存をやめました" : `保存できませんでした（${(e && (e.code || e.message)) || e}）`);
+    } finally { btn.disabled = false; btn.textContent = label; }
+  }
+
+  // --- 記録の送信（db） ------------------------------------------------------
+  async function putMark(ch, id, body) {
+    if (!state.db) return toast("ログインしていないので送れません");
+    try { await state.db.collection("marks").doc(key(ch, id)).set({ ch, id, ...body, at: new Date().toISOString() }); toast("送りました"); }
+    catch (e) { toast(`送れませんでした（${e.code || e.message}）`); }
+  }
+  async function clearMark(ch, id) {
+    try { await state.db.collection("marks").doc(key(ch, id)).delete(); toast("取り消しました"); }
+    catch (e) { toast(`取り消せませんでした（${e.code || e.message}）`); }
+  }
+  async function putStats(ch, id, body) {
+    if (!state.db) return toast("ログインしていないので送れません");
+    try { await state.db.collection("stats").doc(`${key(ch, id)}__${body.date}`).set({ ch, id, ...body, at: new Date().toISOString() }); toast("数字を送りました"); }
+    catch (e) { toast(`送れませんでした（${e.code || e.message}）`); }
+  }
+
+  // --- 描く -------------------------------------------------------------------
+  function current() { return DATA.channels.find((c) => c.id === state.ch) || DATA.channels[0]; }
+
+  function renderTabs() {
+    const nav = document.getElementById("tabs"); nav.replaceChildren();
+    for (const c of DATA.channels) nav.append(h("button", { type: "button", "aria-pressed": c.id === state.ch ? "true" : "false",
+      on: { click: () => { state.ch = c.id; location.hash = c.id; render(); } } }, c.name, h("span", { class: "n", text: c.pending.length })));
+  }
+
+  function markForms(ch, it) {
+    const p = h("form", { id: `p-${ch}-${it.id}` },
+      h("div", { class: "grid2" },
+        h("label", { class: "field" }, "公開日", h("input", { type: "date", id: `pd-${ch}-${it.id}`, value: it.publish_date || today(), required: true })),
+        h("label", { class: "field" }, "動画の URL（分かれば）", h("input", { type: "url", id: `pu-${ch}-${it.id}`, placeholder: "https://youtube.com/shorts/…" }))),
+      h("div", { class: "btns" }, h("button", { class: "btn", type: "submit" }, "投稿したと送る")));
+    p.addEventListener("submit", (e) => { e.preventDefault();
+      const url = p.querySelector("input[type=url]").value.trim();
+      if (url && !url.startsWith("https://")) return toast("URL は https:// で始まるものにしてください");
+      putMark(ch, it.id, { action: "posted", date: p.querySelector("input[type=date]").value, url }); });
+    const r = h("form", { id: `r-${ch}-${it.id}`, hidden: true },
+      h("label", { class: "field" }, "ボツの理由", h("textarea", { id: `rr-${ch}-${it.id}`, rows: 2, required: true })),
+      h("label", { class: "field" }, "改善案（空なら Claude が案を出して確かめます）", h("textarea", { id: `ri-${ch}-${it.id}`, rows: 2 })),
+      h("label", { class: "check" }, h("input", { type: "checkbox", id: `rm-${ch}-${it.id}`, checked: true }), "物語は残して作り直す（外すと物語ごとボツ）"),
+      h("div", { class: "btns" }, h("button", { class: "btn", type: "submit" }, "ボツと送る")));
+    r.addEventListener("submit", (e) => { e.preventDefault(); const [reason, idea] = r.querySelectorAll("textarea");
+      putMark(ch, it.id, { action: "rejected", reason: reason.value.trim(), idea: idea.value.trim(), remake: r.querySelector("input").checked }); });
+    const toggle = h("button", { type: "button", class: "btn sub small" }, "ボツにする");
+    toggle.addEventListener("click", () => { const show = r.hidden; r.hidden = !show; p.hidden = show; toggle.textContent = show ? "投稿したに戻る" : "ボツにする"; });
+    return [p, r, h("div", { class: "btns" }, toggle)];
+  }
+
+  function sentBox(ch, it, m) {
+    const what = m.action === "posted"
+      ? `投稿した（公開日 ${m.date}${m.url ? "、URL あり" : ""}）`
+      : `ボツ（${m.remake ? "作り直す" : "物語ごと"}）：${m.reason}${m.idea ? " → " + m.idea : ""}`;
+    return h("div", { class: "sent" }, h("div", {}, h("b", { text: "送信済み " }), what),
+      h("span", { class: "muted", text: "次の同期で記録されます" }),
+      h("div", { class: "btns" }, h("button", { type: "button", class: "btn sub small", on: { click: () => clearMark(ch, it.id) } }, "取り消す")));
+  }
+
+  function copyBlock(label, text, rows, id) {
+    const ta = h("textarea", { id, rows, readonly: true }); ta.value = text;
+    return h("div", { class: "copy" }, h("div", { class: "row" }, h("label", { for: id, text: label }),
+      h("button", { type: "button", class: "btn sub small", on: { click: () => copyText(text, ta) } }, "コピー")), ta);
+  }
+
+  function pendingCard(ch, it) {
+    const m = state.marks[key(ch, it.id)];
+    const made = it.made || {};
+    const dur = made.duration || 0;
+    const facts = [made.created_at && `作成 ${fmtTime(made.created_at)}`, voiceName(made) && `声 ${voiceName(made)}`,
+      made.visual && (made.visual === "3d" ? "3D" : "画像"), made.pattern && `型 ${made.pattern}`,
+      `高評価誘導 ${made.cta || "なし"}`].filter(Boolean);
+    return h("article", { class: `card${m ? " done" : ""}`, id: `c-${ch}-${it.id}` },
+      h("div", { class: "head" }, h("span", { class: "title", text: it.title }), h("span", { class: "mono muted", text: it.id })),
+      h("video", { src: `v/${ch}/${it.id}.mp4`, controls: true, playsinline: true, preload: "metadata" }),
+      h("div", { class: "btns" }, h("button", { type: "button", class: "btn", on: { click: (e) => saveVideo(e.currentTarget, ch, it.id) } }, `動画を保存（${it.size_mb} MB）`)),
+      it.publish_at ? h("div", { class: "muted" }, `予約の目安：${it.publish_at}`) : null,
+      dur ? h("div", { class: "len" }, h("span", { class: "muted mono", text: `${dur.toFixed(1)} 秒 / 上限 ${MAX} 秒` }),
+        h("div", { class: "bar" }, h("i", { style: `width:${Math.min(100, dur / MAX * 100).toFixed(1)}%` }))) : null,
+      h("div", { class: "facts" }, facts.map((f) => h("span", { class: "chip", text: f }))),
+      copyBlock("タイトル", it.title, 1, `t-${ch}-${it.id}`),
+      copyBlock("説明文", it.description, 6, `d-${ch}-${it.id}`),
+      it.tags && it.tags.length ? copyBlock("タグ（カンマ区切り）", it.tags.join(","), 1, `g-${ch}-${it.id}`) : null,
+      m ? sentBox(ch, it, m) : (state.db ? markForms(ch, it) : null));
+  }
+
+  function statsTable(rows) {
+    const cols = Object.keys(STAT).filter((k) => rows.some((r) => r[k] !== undefined && r[k] !== ""));
+    return h("div", { class: "stats" }, h("table", {},
+      h("thead", {}, h("tr", {}, h("th", { text: "日付" }), cols.map((k) => h("th", { text: STAT[k] })), h("th", { text: "" }))),
+      h("tbody", {}, rows.map((r) => h("tr", {}, h("td", { class: "mono", text: r.date + (r.days !== undefined ? `（${r.days}日目）` : "") }),
+        cols.map((k) => h("td", { class: "mono", text: r[k] ?? "" })), h("td", { class: "muted", text: r.pending ? "未記録" : "" }))))));
+  }
+
+  function postedRow(ch, it) {
+    const sent = Object.values(state.stats).filter((s) => s.ch === ch && s.id === it.id).map((s) => ({ ...s, pending: true }));
+    const rows = [...(it.stats || []), ...sent].sort((a, b) => a.date < b.date ? -1 : 1);
+    const made = it.made || {};
+    const form = h("form", { hidden: true, id: `s-${ch}-${it.id}` },
+      h("div", { class: "grid2" },
+        h("label", { class: "field" }, "日付", h("input", { type: "date", id: `sd-${ch}-${it.id}`, value: today(), required: true })),
+        Object.entries(STAT).map(([k, label]) => h("label", { class: "field" }, label,
+          h("input", { type: "number", inputmode: "decimal", step: "any", min: "0", id: `s${k}-${ch}-${it.id}`, name: k })))),
+      h("label", { class: "field" }, "メモ", h("input", { type: "text", id: `sn-${ch}-${it.id}`, name: "note" })),
+      h("div", { class: "btns" }, h("button", { class: "btn", type: "submit" }, "数字を送る")));
+    form.addEventListener("submit", (e) => { e.preventDefault();
+      const body = { date: form.querySelector("input[type=date]").value };
+      for (const k of Object.keys(STAT)) { const v = form.querySelector(`[name=${k}]`).value; if (v !== "") body[k] = Number(v); }
+      const note = form.querySelector("[name=note]").value.trim(); if (note) body.note = note;
+      if (Object.keys(body).length < 2) return toast("数字を1つ以上入れてください");
+      putStats(ch, it.id, body); form.hidden = true; });
+    const url = safeUrl(it.url);
+    return h("div", { class: "prow" },
+      h("div", { class: "head" }, h("span", { class: "title", text: it.title }),
+        h("span", { class: "muted mono", text: `${it.date || ""} 公開` })),
+      h("div", { class: "facts" }, [voiceName(made) && `声 ${voiceName(made)}`, made.duration && `${made.duration} 秒`,
+        made.pattern && `型 ${made.pattern}`, `高評価誘導 ${made.cta || "なし"}`].filter(Boolean).map((f) => h("span", { class: "chip", text: f }))),
+      rows.length ? statsTable(rows) : h("span", { class: "muted", text: "まだ数字がありません" }),
+      h("div", { class: "btns" },
+        state.db ? h("button", { type: "button", class: "btn sub small", on: { click: () => { form.hidden = !form.hidden; } } }, "数字を入れる") : null,
+        url ? h("a", { class: "btn sub small", href: url, target: "_blank", rel: "noopener" }, "YouTube で開く") : null),
+      form);
+  }
+
+  function render() {
+    const c = current(); if (!c) return;
+    state.ch = c.id;
+    document.getElementById("h1").textContent = `投稿待ち：${c.name}`;
+    renderTabs();
+    const pend = document.getElementById("pending"); pend.replaceChildren();
+    if (!c.pending.length) pend.append(h("p", { class: "empty", text: "投稿待ちの動画はありません。" }));
+    else { const list = h("div", { style: "display:grid;gap:16px" }); c.pending.forEach((it) => list.append(pendingCard(c.id, it))); pend.append(list); }
+    const posted = document.getElementById("posted"); posted.replaceChildren();
+    if (!c.posted.length) posted.append(h("p", { class: "empty", text: "まだ投稿したものはありません。" }));
+    else c.posted.forEach((it) => posted.append(postedRow(c.id, it)));
+  }
+
+  // --- 始める ---------------------------------------------------------------
+  document.getElementById("built").textContent = `更新 ${fmtTime(DATA.built_at)}`;
+  const fromHash = location.hash.slice(1);
+  state.ch = DATA.channels.some((c) => c.id === fromHash) ? fromHash
+    : (DATA.channels.find((c) => c.pending.length) || DATA.channels[0] || {}).id;
+  window.addEventListener("hashchange", () => { const k = location.hash.slice(1); if (k && k !== state.ch && DATA.channels.some((c) => c.id === k)) { state.ch = k; render(); } });
+  render();
+
+  const use = window.claude && window.claude.use ? window.claude.use.bind(window.claude) : null;
+  if (!use) { document.getElementById("nodb").hidden = false; return; }
+  use("downloads").then((d) => { state.dl = d; }).catch(() => {});
+  use("db").then((db) => {
+    if (!db) { document.getElementById("nodb").hidden = false; return; }
+    state.db = db; render();
+    let ready = false;
+    const timer = setTimeout(() => { if (!ready) toast("送った記録を読めません（あとで開き直してください）"); }, 10000);
+    const watch = (name) => db.collection(name).onSnapshot((snap) => {
+      ready = true; clearTimeout(timer);
+      const map = {}; snap.docs.forEach((d) => { const v = d.data(); if (v) map[d.id] = v; });
+      state[name] = map; render();
+    }, (e) => { clearTimeout(timer); toast(`送った記録を読めません（${e.code || e.message}）`); });
+    watch("marks"); watch("stats");
+  }).catch(() => { document.getElementById("nodb").hidden = false; });
+})();
+</script>

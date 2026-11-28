@@ -1,0 +1,51 @@
+{
+  "id": "20261128-004",
+  "title": "マンガ肉を作る",
+  "hook": "ただの鶏肉→マンガ肉？",
+  "body": "あこがれの、骨のついた大きな肉。鶏肉で作ります。\nでも、大きなかたまりのまま焼くと、外は黒こげなのに、なかは生のまま。\nそこで、ひき肉に。手羽元を両はしに置き、まわりをひき肉で包みます。\nでも、焼くと縮んで、ぼろぼろ外れます。塩を入れてよく練ると、くっつきます。\nたこ糸でしばって、オーブンで中まで焼いたら、ひき肉をもう一周。\n巻いて、焼いて、また巻いて。ひと回りずつ、大きくなっていきます。\nあこがれの大きさに。いただきます！　……ガブッ。あと、99口。",
+  "image_prompts": [
+    "a big chunk of chicken on a cutting board",
+    "burnt outside raw inside cross-section",
+    "minced meat wrapped around two drumstick bones",
+    "meat crumbling off the bone in the pan",
+    "kneading with salt, tying with kitchen twine",
+    "searing then roasting in an oven",
+    "a person holding a giant cartoon meat on the bone, mouth open"
+  ],
+  "tags": [
+    "料理",
+    "マンガ肉",
+    "鶏肉",
+    "3D",
+    "あこがれ"
+  ],
+  "visual": "3d",
+  "approved": false,
+  "voice": "tsukuyomi",
+  "notes": "料理チャンネルの型の試作（子どものころのあこがれを本物の技で）。題で始まりと終わり（鶏肉→マンガ肉）。オチは、巻いて焼いてを重ねて1段ごとに大きくし（0秒博士の型）、あこがれの大きさにしてかぶりつく。かじった断面に、重ねた層が年輪のように見える。最後に「あと、99口」（2026-11-28 ユーザー：ネコのオチはひどい。ただ出てきただけで、無音の間もある）。鶏肉は1周ごとに中まで火を通すと言う",
+  "history": [
+    {
+      "date": "2026-11-28",
+      "event": "story_approved",
+      "note": "検査に合格。物語CHECK なし（D-018）"
+    },
+    {
+      "date": "2026-11-28",
+      "event": "story_revised",
+      "note": "オチを直した（ユーザー：途中までは良いが、オチが弱い）"
+    },
+    {
+      "date": "2026-11-28",
+      "event": "story_revised",
+      "note": "オチを直した（2回目。ネコ → 巻いて大きくしてガブッ）"
+    },
+    {
+      "date": "2026-11-28",
+      "event": "video_rejected",
+      "reason": "よく分からない。巻いて大きくする・切り口の年輪・あと99口がつながって見えず、オチが伝わらない（その前のネコのオチも、ただ出てくるだけで無音の間があった）",
+      "idea": "見せ場を1つに絞る。マンガ肉を作り直すなら、最初に「あこがれの完成形」を見せ、そこへ向けて失敗を直していき、最後にその完成形と同じものが目の前にできる、のように始まりと終わりを1本の線でつなぐ。オチの動物・物は、ひと目で分かり、場所と料理に合うものにする",
+      "file": "rejected/20261128-004-1.mp4",
+      "next": "ボツ"
+    }
+  ]
+}

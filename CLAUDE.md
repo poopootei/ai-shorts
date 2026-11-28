@@ -11,9 +11,10 @@
 | `shortshort` | [ショートショートの世界へ](https://www.youtube.com/@ショートショートの世界へ)（約1分の朗読ショートショート） | 運用中 |
 | `nihongo` | 物語で学ぶ日本語（海外の日本語学習者向け。レッスン形式） | 試作中（D-022） |
 | `aozora` | 青空文庫の紹介（日本向け） | 休止（D-021） |
+| `cooking` | へんてこ食堂（料理の「なぜ？」を 3D で見せ、最後に作りすぎる。実在と架空の料理） | 準備中（D-036・D-038） |
 
 - コマンドとスクリプトには、必ず `-c <ch>`（`--channel <ch>`）を付ける。例：`python -m ai_shorts -c shortshort status`、`python scripts/check_story.py -c nihongo <id>`。
-- `stories/`・`work/`・`ready/`・`upload/`・`posted/`・`rejected/`・`config.yaml`・`secrets/` は、どれも `channels/<ch>/` の中にある。docs やスキルでこれらのパスを書くときは、チャンネルのフォルダから見たもの。
+- `stories/`・`scenes/`（3D の舞台）・`work/`・`ready/`・`upload/`・`posted/`・`rejected/`・`config.yaml`・`secrets/` は、どれも `channels/<ch>/` の中にある。docs やスキルでこれらのパスを書くときは、チャンネルのフォルダから見たもの。
 - どのチャンネルの話か分からないときは、ユーザーに聞く。チャンネルをまたいでファイルを動かさない。
 - 共通のもの：`src/`、`scripts/`、`assets/`（フォント・BGM・辞書 `assets/tts/user_dict.yaml`）、`tools/`（音声合成エンジン）。辞書を直すと全チャンネルに効く。
 
@@ -27,7 +28,7 @@
 ## 絶対に守ること
 
 1. **有料APIを使わない。** LLM、TTS、画像生成はすべてローカルか Claude Code セッション内で済ませる。外部へのHTTP通信が必要な新しい依存を足す前に、ユーザーに確認する。
-2. **投稿はユーザーの OK があったときだけ。** ユーザーが動画CHECK で OK と言った動画を `python -m ai_shorts -c <ch> approve-video <id>` で記録すると、`youtube.auto_upload: true` のチャンネルでは続けて予約投稿される（OK が投稿の了承。公開は2日以上先で、そのあいだにユーザーが Studio で BGM の Content ID を見る。D-037）。それ以外のときは、ユーザーが「投稿して」と言ったら `upload` を `--dry-run` で予定を見せて了承を得てから実行する。動画CHECK を通さずに投稿する仕組みや、定期実行で勝手に投稿する仕組みは作らない。YouTube Data API で使う権限は `youtube.upload` だけ（docs/decisions.md D-015）。
+2. **投稿はユーザーの OK があったときだけ。** ユーザーが動画CHECK で OK と言った動画を `python -m ai_shorts -c <ch> approve-video <id>` で記録すると、`youtube.auto_upload: true` のチャンネルでは続けて予約投稿される（OK が投稿の了承。公開は2日以上先で、そのあいだにユーザーが Studio で BGM の Content ID を見る。D-042）。それ以外のときは、ユーザーが「投稿して」と言ったら `upload` を `--dry-run` で予定を見せて了承を得てから実行する。動画CHECK を通さずに投稿する仕組みや、定期実行で勝手に投稿する仕組みは作らない。YouTube Data API で使う権限は `youtube.upload` だけ（docs/decisions.md D-015）。
 3. **動画は59秒以下。** Content ID の申し立てが付いた1分超のショートはブロックされる。QA でここを必ず検査する。
 4. **BGM の作曲を Claude がしない。** メロディ・和音・構成はユーザーが決めたもの（MIDI）を使う。Claude が作ってよいのはシンセエンジン（音色、エンベロープ、エフェクト）とレンダリングのコードだけ。生成AI楽曲は TuneCore Japan の Content ID に登録できないため（docs/bgm.md）。
 5. **第三者の音源素材を BGM に入れない。** ループ、サンプルパック、SoundFont、効果音素材は使わない。音は numpy で合成して WAV に直接書き出す。
@@ -50,6 +51,7 @@ Claude Code では、依頼に合うスキル（`.claude/skills/`）を使って
 | 依頼 | スキル |
 |---|---|
 | 動画を作る・作り直す（全体） | `make-shorts` |
+| 料理のチャンネル（cooking）の 3D 動画を作る・作り直す | `make-cooking` |
 | 動画CHECK・投稿（予約投稿）と記録・ボツと改善案・状況の一覧 | `review-and-post` |
 | 物語を書く・直す・承認する | `write-stories` |
 | 背景画像を選ぶ・差し替える | `pick-backgrounds` |
@@ -76,5 +78,6 @@ Claude Code では、依頼に合うスキル（`.claude/skills/`）を使って
 - **ready/**: QA に合格し、動画CHECK（人）を待つもの
 - **upload/**: 動画CHECK に合格し、投稿を待つもの（auto_upload のチャンネルでは OK のあとすぐ予約投稿されるので、ふつうは残らない）
 - **posted/**: 投稿済みの原本。物語は `stories/posted/`
+- **メタデータ**: 物語 JSON の `meta`。`made` は QA が書く作りの記録（声・作った時刻・型・オチ・高評価誘導など）、`stats` は投稿後の数字（D-040）
 - **ボツ**: 物語は `stories/rejected/`、動画は `rejected/{id}-{n}.mp4`。理由と改善案を物語 JSON の `history` に必ず残す
-- **流れ**: 物語（Claude が書いて検査）→ 動画 → 動画CHECK（人）→ 投稿（OK で予約投稿。D-037）。状態は `python -m ai_shorts -c <ch> status`、改善案は `python -m ai_shorts -c <ch> ideas`（docs/runbook.md 3）
+- **流れ**: 物語（Claude が書いて検査）→ 動画 → 動画CHECK（人）→ 投稿（OK で予約投稿。D-042）。状態は `python -m ai_shorts -c <ch> status`、改善案は `python -m ai_shorts -c <ch> ideas`（docs/runbook.md 3）

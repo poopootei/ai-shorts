@@ -1,4 +1,5 @@
-"""3D の背景で動画を作る（試作）。Blender で舞台を書き出し、声・字幕・クレジットと合わせる。
+"""3D の背景で動画を作る（Blender。D-037 より前の舞台用。新しい舞台は three.js の render_three.py）。
+Blender で舞台を書き出し、声・字幕・クレジットと合わせる。合成（compose）は render_three.py も使う。
 
     python scripts/render_3d.py -c shortshort 20261124-002                    # 全部書き出して合成
     python scripts/render_3d.py -c shortshort 20261124-002 --stills 1,21,39   # 下見：その秒のコマだけ PNG
@@ -61,10 +62,11 @@ def blender(project, story_id: str, work: Path, out: Path, stills: str, scale: i
         raise ExternalToolError(f"Blender が失敗しました（終了コード {proc.returncode}）:\n{tail}")
 
 
-def compose(project, work: Path, out: Path) -> Path:
+def compose(project, work: Path, out: Path, name: str = "video_3d.mp4") -> Path:
+    """out/frames/####.jpg に声・字幕を合わせて work/{name} にする（three.js の版も使う：render_three.py）。"""
     frames = out / "frames"
     if not (frames / "0001.jpg").exists():
-        raise AiShortsError(f"{frames} にコマがありません。先に Blender で書き出してください。")
+        raise AiShortsError(f"{frames} にコマがありません。先に書き出してください。")
     audio = work / "mix.wav"
     if not audio.exists():
         raise AiShortsError(f"{audio} がありません。先に render を実行してください。")
@@ -76,7 +78,7 @@ def compose(project, work: Path, out: Path) -> Path:
         return rel_to_root(project, p)
 
     tail = [s for s in (subs_filter(project, work), credit_filter(project, work)) if s]
-    video = work / "video_3d.mp4"
+    video = work / name
     fps = str(project.get("render.fps"))
     ffmpeg.run(
         [

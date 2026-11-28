@@ -2,8 +2,8 @@
 
 公開は 1 日 1 本、config.yaml の youtube.publish_time（D-015、policy.md の「投稿」）。
 最初の公開日は、これまでの YouTube の公開日（stories/posted/ の history）の翌日。
-ただし今日から youtube.min_lead_days 日より前には入れない（BGM の Content ID を公開前に Studio で見るため。D-037）。
-youtube.auto_upload が true なら、approve-video（動画CHECK OK）のあとにこれを続けて実行する（D-037）。
+ただし今日から youtube.min_lead_days 日より前には入れない（BGM の Content ID を公開前に Studio で見るため。D-042）。
+youtube.auto_upload が true なら、approve-video（動画CHECK OK）のあとにこれを続けて実行する（D-042）。
 --dry-run なら予定を表示するだけで、外部へは何も送らない。
 """
 

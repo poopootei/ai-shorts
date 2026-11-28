@@ -22,7 +22,7 @@ ffmpeg -hide_banner -filters | grep -E " (ass|subtitles|drawtext|xfade) "   # �
 
 1. Python 3.11 以上で `.venv` を作り、`pip install -e ".[dev]"`（pytest つき）。`config.yaml` がなければ `config.example.yaml` をコピーする。
 2. ffmpeg：`winget install Gyan.FFmpeg`（libass・drawtext つきの full build）。
-3. エンジンと声：`scripts/setup_tools.py`（`coeiroink` / `coeiroink-voice <UUID>`。VOICEVOX は runbook 1 の表のとおり手で `tools/voicevox_engine` に展開する。AivisSpeech は使わないので入れない。D-036）。いま使っている声の UUID は runbook 1 の表にある。
+3. エンジンと声：`scripts/setup_tools.py`（`coeiroink` / `coeiroink-voice <UUID>`。VOICEVOX は runbook 1 の表のとおり手で `tools/voicevox_engine` に展開する。AivisSpeech は使わないので入れない。D-041）。いま使っている声の UUID は runbook 1 の表にある。
 4. エンジンを起動して `scripts/tts_status.py` が全部 OK になるまで。
 5. `pytest` と、承認済みの物語1本で `python -m ai_shorts -c <ch> all --id <id>` が通ることを確かめる。
 

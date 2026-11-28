@@ -1,6 +1,8 @@
 """受け渡し（share）: upload/ の投稿待ちを MiniPC に送り、タブレットから保存・コピーできるようにする。
 
 MiniPC では share_app/server.py（標準ライブラリだけの Web アプリ）が systemd --user で動く（D-016）。
+チャンネルごとに data/<ch>/<id>/ に置き、Web アプリはチャンネルごとのタブで見せる（D-039）。
+share の設定（host・remote_dir・port・url）はどのチャンネルも同じにし、share.label がタブの名前になる。
 送るのは ssh だけ（~/.ssh/config の Host 名）。scp は Windows でドライブ名を接続先と取り違えるので使わず、
 標準入力で流し込む。upload/ にないもの（投稿済み・ボツ）は MiniPC から消す。
 
@@ -26,16 +28,26 @@ from .errors import AiShortsError, ConfigError
 
 ID_RE = re.compile(r"[A-Za-z0-9_-]+")
 SERVICE = "ai-shorts-share"
+# チャンネルに分ける前（data/<id>/ に直接置いていた頃）の受け渡しは、このチャンネルのもの
+LEGACY_CHANNEL = "shortshort"
 WEEKDAYS = "月火水木金土日"
 
 Runner = Callable[..., subprocess.CompletedProcess]
 
-# MiniPC で python3 - <remote_dir> として動かす。data/ の一覧（動画の大きさとタブレットの印）を JSON で返す。
+# MiniPC で python3 - <remote_dir> <ch> <legacy_ch> として動かす。data/<ch>/ の一覧（動画の大きさとタブレットの印）を
+# JSON で返す。チャンネルに分ける前の data/<id>/（video.mp4 か meta.json がある）は、先に data/<legacy_ch>/<id>/ へ移す。
 REMOTE_LIST = r"""
-import json, sys
+import json, re, sys
 from pathlib import Path
-data = Path.home() / sys.argv[1] / "data"
+root = Path.home() / sys.argv[1] / "data"
+data = root / sys.argv[2]
 data.mkdir(parents=True, exist_ok=True)
+legacy = root / sys.argv[3]
+for d in sorted(root.iterdir()):
+    if d.is_dir() and re.fullmatch(r"[A-Za-z0-9_-]+", d.name) and ((d / "video.mp4").exists() or (d / "meta.json").exists()):
+        legacy.mkdir(exist_ok=True)
+        if not (legacy / d.name).exists():
+            d.rename(legacy / d.name)
 out = {}
 for d in sorted(data.iterdir()):
     if d.is_dir():
@@ -45,12 +57,12 @@ for d in sorted(data.iterdir()):
 print(json.dumps(out))
 """
 
-# python3 - <remote_dir> <id> ... : data/<id> を消す
+# python3 - <remote_dir> <ch> <id> ... : data/<ch>/<id> を消す
 REMOTE_REMOVE = r"""
 import re, shutil, sys
 from pathlib import Path
-data = Path.home() / sys.argv[1] / "data"
-for i in sys.argv[2:]:
+data = Path.home() / sys.argv[1] / "data" / sys.argv[2]
+for i in sys.argv[3:]:
     if re.fullmatch(r"[A-Za-z0-9_-]+", i) and (data / i).is_dir():
         shutil.rmtree(data / i)
 """
@@ -68,6 +80,14 @@ def _settings(project: Project) -> tuple[str, str, int, str]:
     if not re.fullmatch(r"[A-Za-z0-9_./-]+", remote_dir) or ".." in remote_dir.split("/"):
         raise ConfigError(f"share.remote_dir は MiniPC のホームからの相対パスで書いてください（いまは {remote_dir!r}）。")
     return host, remote_dir, int(project.get("share.port")), str(project.get("share.url"))
+
+
+def channel_of(project: Project) -> str:
+    """チャンネルの名前（channels/<ch>/ の <ch>）。MiniPC の data/<ch>/ になる。"""
+    ch = project.root.name
+    if not ID_RE.fullmatch(ch):
+        raise ConfigError(f"チャンネルのフォルダ名 {ch!r} は英数字・_・- だけにしてください。")
+    return ch
 
 
 def _ssh(run: Runner, host: str, command: list[str], data: bytes | None = None, timeout: int = 120) -> str:
@@ -150,22 +170,25 @@ def apply_marks(project: Project, remote: dict[str, dict]) -> list[str]:
 
 def sync(project: Project, now: dt.datetime | None = None, run: Runner = subprocess.run) -> None:
     host, remote_dir, _, url = _settings(project)
-    remote = json.loads(_ssh(run, host, ["python3", "-", remote_dir], REMOTE_LIST.encode("utf-8")) or "{}")
+    ch = channel_of(project)
+    remote = json.loads(_ssh(run, host, ["python3", "-", remote_dir, ch, LEGACY_CHANNEL], REMOTE_LIST.encode("utf-8")) or "{}")
     pending = apply_marks(project, remote)
     items = build_items(project, now or dt.datetime.now(dt.timezone.utc))
     local_sizes = {it["id"]: (project.root / "upload" / f"{it['id']}.mp4").stat().st_size for it in items}
     send, remove = plan_sync(local_sizes, remote)
+    label = {"id": ch, "name": str(project.get("share.label", ch))}
+    _put(run, host, f"{remote_dir}/data/{ch}/channel.json", json.dumps(label, ensure_ascii=False).encode("utf-8"))
     for it in items:
-        base = f"{remote_dir}/data/{it['id']}"
+        base = f"{remote_dir}/data/{ch}/{it['id']}"
         if it["id"] in send:
             log(f"{it['id']}「{it['title']}」動画を送る（{local_sizes[it['id']] / 1e6:.1f} MB）")
             video = (project.root / "upload" / f"{it['id']}.mp4").read_bytes()
             _put(run, host, f"{base}/video.mp4", video, timeout=600)
         _put(run, host, f"{base}/meta.json", json.dumps(it, ensure_ascii=False, indent=2).encode("utf-8"))
     if remove:
-        _ssh(run, host, ["python3", "-", remote_dir, *remove], REMOTE_REMOVE.encode("utf-8"))
+        _ssh(run, host, ["python3", "-", remote_dir, ch, *remove], REMOTE_REMOVE.encode("utf-8"))
         log(f"upload/ にないので MiniPC から消した: {', '.join(remove)}")
-    log(f"投稿待ち {len(items)} 本（動画を送ったもの {len(send)} 本）→ {url}")
+    log(f"{label['name']}：投稿待ち {len(items)} 本（動画を送ったもの {len(send)} 本）→ {url.rstrip('/')}/?ch={ch}")
     for p in pending:
         log(f"要対応 {p}")
 

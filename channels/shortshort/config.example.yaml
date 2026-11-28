@@ -75,7 +75,12 @@ render:
   credit_margin: 40         # 左端からの px
   credit_y_ratio: 0.06      # 上端からの割合
 
-# 3D の背景（試作。scripts/render_3d.py）。舞台は scripts/blender/{id}.py に物語ごとに書く
+# 3D の舞台（scripts/render_three.py。D-037）。舞台は channels/shortshort/scenes/{id}.js に物語ごとに書く
+three:
+  dir: D:/prj/ai-shorts/tools/three   # three 0.187.0（MIT、npm）。tools/ は git に入れない
+  browser: C:/Program Files/Google/Chrome/Application/chrome.exe   # ヘッドレスで WebGL を描く（入っている Chrome）
+
+# Blender の 3D（D-037 より前。scripts/render_3d.py）。投稿済みの舞台 scripts/blender/{id}.py を書き出し直すときだけ
 blender:
   exe: D:\blender\blender.exe   # Blender 5.2 LTS（ポータブル版）
   samples: 16                   # EEVEE のサンプル数。多いほどきれいで遅い
@@ -107,8 +112,8 @@ youtube:
   publish_time: "18:00"     # 公開の時刻。1 日 1 本（引用符で囲む）
   utc_offset: "+09:00"      # publish_time のタイムゾーン（日本時間）
   min_lead_minutes: 60      # 今から最低これだけ先の枠に入れる
-  min_lead_days: 2          # 今日から最低この日数先の枠に入れる（公開前に Studio で BGM の Content ID を見るため。D-037）
-  auto_upload: true         # 動画CHECK OK（approve-video）のあと、続けて予約投稿する（D-037）
+  min_lead_days: 2          # 今日から最低この日数先の枠に入れる（公開前に Studio で BGM の Content ID を見るため。D-042）
+  auto_upload: true         # 動画CHECK OK（approve-video）のあと、続けて予約投稿する（D-042）
   category_id: 24           # 24 = エンターテイメント
   language: ja
   made_for_kids: false
@@ -116,6 +121,7 @@ youtube:
 
 # タブレットへの受け渡し（python -m ai_shorts share、D-016）。MiniPC で share_app/server.py が動く（LAN 専用）
 share:
+  label: ショートショートの世界へ   # 受け渡しの Web アプリのタブの名前（D-039）
   host: lenovo                          # ssh の接続先（~/.ssh/config の Host 名）
   remote_dir: projects/ai-shorts-share  # MiniPC のホームからの場所（server.py と data/ を置く）
   port: 8040

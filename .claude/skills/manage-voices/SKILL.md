@@ -12,13 +12,13 @@ description: ai-shorts の読み上げの声を選ぶ・聞き比べる・足す
 ## まず状態を見る
 
 `py scripts/tts_status.py -c <ch>` — エンジンが動いているか、`config.yaml` の各声がエンジンに入っているか。
-止まっていれば起動する（`scripts/start_tts.ps1` でまとめて起動できる）：`tools/coeiroink/engine/engine.exe`（作業フォルダ `tools/coeiroink/engine`）と `tools/voicevox_engine/run.exe --host 127.0.0.1 --port 50021` をバックグラウンドで。AivisSpeech は使わない（D-036）。
+止まっていれば起動する（`scripts/start_tts.ps1` でまとめて起動できる）：`tools/coeiroink/engine/engine.exe`（作業フォルダ `tools/coeiroink/engine`）と `tools/voicevox_engine/run.exe --host 127.0.0.1 --port 50021` をバックグラウンドで。AivisSpeech は使わない（D-041）。
 
 ## 物語の声を変える
 
 - 物語 JSON の `"voice"` を `config.yaml` の `voices` のキーにする。書かなければ `tts.default_voice`。
 - 承認済みの物語でも声だけなら変えてよいが、変えたことは伝える。反映は `py -m ai_shorts -c <ch> all --id <id>`（声が変わると長さも変わる）。
-- いまの声：ofutonp（男性・既定）、ofutonp_kanashimi・ofutonp_yorokobi（スタイル違い。ofutonp_aseri は「聞き取りにくい」とユーザーが言ったので選ばない）、tsukuyomi（女性）、metan（VOICEVOX の四国めたん・女性）、sora（VOICEVOX の九州そら・女性、落ち着いた大人の声）。新しい物語は COEIROINK と、この VOICEVOX の2人（D-017・D-034）。sora は話すのが遅いので選ばない（D-034 追記）。AivisSpeech は使わない（D-036）。ユーザーが NG とした声（VOICEVOX の冥鳴ひまり）は使わない。
+- いまの声：ofutonp（男性・既定）、ofutonp_kanashimi・ofutonp_yorokobi（スタイル違い。ofutonp_aseri は「聞き取りにくい」とユーザーが言ったので選ばない）、tsukuyomi（女性）、metan（VOICEVOX の四国めたん・女性）、sora（VOICEVOX の九州そら・女性、落ち着いた大人の声）。新しい物語は COEIROINK と、この VOICEVOX の2人（D-017・D-034）。sora は話すのが遅いので選ばない（D-034 追記）。AivisSpeech は使わない（D-041）。ユーザーが NG とした声（VOICEVOX の冥鳴ひまり）は使わない。
 
 ## 聞き比べ
 
@@ -29,7 +29,7 @@ description: ai-shorts の読み上げの声を選ぶ・聞き比べる・足す
 
 ## 声を足す
 
-1. 候補を探す：COEIROINK は `py scripts/setup_tools.py coeiroink-voices`（UUID・大きさ・スタイル）。VOICEVOX はエンジンの `/speakers`（キャラごとの規約を確かめる）。AivisSpeech は使わない（D-036）。
+1. 候補を探す：COEIROINK は `py scripts/setup_tools.py coeiroink-voices`（UUID・大きさ・スタイル）。VOICEVOX はエンジンの `/speakers`（キャラごとの規約を確かめる）。AivisSpeech は使わない（D-041）。
 2. **規約を確かめる**：商用利用（個人・法人）とクレジット表記。COEIROINK は `https://coeiroink.com/character/audio-character/<キャラ>` の表、VOICEVOX はキャラごとの利用規約。商用不可なら入れない（収益化する動画のため）。
 3. **大きさを伝えて了承を得る**（COEIROINK の声は 0.35〜1.4GB）。COEIROINK のおふとんP などはスタイルが別パック（「おふとんP+」など）に分かれている。
 4. 入れる：`py scripts/setup_tools.py coeiroink-voice <UUID>` → COEIROINK を再起動（起動時に読んだ声しか使えない）。

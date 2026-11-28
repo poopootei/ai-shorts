@@ -16,6 +16,7 @@ import soundfile as sf
 from . import ffmpeg
 from .config import Project
 from .errors import AiShortsError, StoryError
+from . import meta
 from .story import Story, load_approved
 
 
@@ -50,6 +51,8 @@ def describe(story: Story, credit: str, images: dict | None, lang: str = "ja",
     背景画像は no_attribution（CC0 / PDM）以外のライセンスのものだけ書く。"""
     label = _LABELS.get(lang, _LABELS["ja"])
     lines = [story.title, "", story.hook, ""]
+    if story.description:
+        lines += [story.description, ""]
     if story.tags:
         lines += [" ".join(f"#{t}" for t in story.tags), ""]
     if story.source:
@@ -202,4 +205,7 @@ def run(project: Project, story_id: str) -> None:
         raise AiShortsError(f"{story_id} は QA に通りませんでした（{work / 'qa.json'}）。")
     shutil.copy2(video, dst)
     shutil.copy2(description, ready / f"{story_id}.txt")
+    # 作りの記録を物語 JSON の meta.made に残す（work/ は git に入らないので。D-040）
+    meta.write_made(project.root / "stories" / "approved" / f"{story_id}.json",
+                    meta.collect(project, story, lufs=lufs))
     log(f"合格 → {dst}")

@@ -8,6 +8,7 @@
 |---|---|---|---|
 | `shortshort` | [ショートショートの世界へ](https://www.youtube.com/@ショートショートの世界へ)（約1分の朗読ショートショート） | 運用中 | [channel.md](channels/shortshort/channel.md) |
 | `nihongo` | 物語で学ぶ日本語（海外の日本語学習者向け。1文のレッスン） | 試作中 | [channel.md](channels/nihongo/channel.md) |
+| `cooking` | 料理（作る過程を 3D で見せ、最後に完成） | 試作中 | [channel.md](channels/cooking/channel.md) |
 | `aozora` | 青空文庫の紹介（日本向け） | 休止 | – |
 
 コマンドとスクリプトには `-c <ch>`（`--channel <ch>`）を付けて、どのチャンネルの作業かを選ぶ。
@@ -82,7 +83,7 @@ pytest                               # 単体テスト（音声合成エンジ�
 | エンジン | 置き場所 | 入手先 | 備考 |
 |---|---|---|---|
 | COEIROINK v2.13.0（CPU） | `tools/coeiroink/` | [公式サイト](https://coeiroink.com/download) の Windows CPU 版 zip。中の `.7z.001` を `tar -xf` で展開（同梱の .exe は使わない） | 声は `tools/coeiroink/speaker_info/` に置く。公式キャラはエンジンの `/v1/download_info` の URL から zip を落として展開する。**エンジンは起動時に読んだ声しか使えないので、声を足したら再起動** |
-| AivisSpeech Engine 1.2.0（使わない。2026-11-27 に消した。D-036） | `tools/aivisspeech_engine/` | [GitHub Releases](https://github.com/Aivis-Project/AivisSpeech-Engine/releases) の `.7z.001` を `tar -xf` で展開 | 声のモデルと BERT モデル（約 650MB）は `%APPDATA%\AivisSpeech-Engine` に入る。モデルは AivisHub から `/aivm_models/install` で入れる。**`--disable_sentry` で起動する**（エラー情報を外部に送らない） |
+| AivisSpeech Engine 1.2.0（使わない。2026-11-27 に消した。D-041） | `tools/aivisspeech_engine/` | [GitHub Releases](https://github.com/Aivis-Project/AivisSpeech-Engine/releases) の `.7z.001` を `tar -xf` で展開 | 声のモデルと BERT モデル（約 650MB）は `%APPDATA%\AivisSpeech-Engine` に入る。モデルは AivisHub から `/aivm_models/install` で入れる。**`--disable_sentry` で起動する**（エラー情報を外部に送らない） |
 | VOICEVOX ENGINE 0.26.2（CPU） | `tools/voicevox_engine/` | GitHub の `.vvpp`（ZIP） | 四国めたん（D-034）。`%LOCALAPPDATA%\voicevox-engine` に設定を作る |
 
 - 起動：`powershell -ExecutionPolicy Bypass -File scripts\start_tts.ps1`（COEIROINK と VOICEVOX を別ウィンドウで起動）

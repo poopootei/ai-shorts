@@ -21,4 +21,4 @@
 | `disbelief_back.fbx` | Sitting Disbelief（Sitting In Disbelief With Head Back） |
 | `scared.fbx` | Scared（Surprised Jumping Out Of Seat） |
 
-使い方は `scripts/blender/kit.py` の `Character.play` と `Character.bake`。
+使い方は `scripts/blender/kit.py` の `Character.play` と `Character.bake`（Blender）。three.js の `scripts/three/kit/people.js` には、まだ移していない（投稿した舞台で使っていなかった。D-037）。使うときは FBXLoader で読み、骨の名前が同じ自前の人形に移す。

@@ -1,0 +1,82 @@
+{
+  "id": "20261128-003",
+  "title": "雲のパンケーキ",
+  "hook": "ただの雲→パンケーキ？",
+  "body": "空から雲をひとつ、ちぎってきました。これで、パンケーキを作ります。\nでも、フライパンにのせると、じゅっと消えました。雲は、小さな水の粒だからです。\n泡を閉じこめる物がいります。卵白です。泡立てると、たんぱく質が泡の膜になります。\n雲を混ぜて焼くと、ぺちゃんこ。強火では、泡がふくらんで割れるからです。\n弱火で、水を少し入れ、ふたをして蒸し焼きに。ふるふるの、雲のパンケーキ。\nコツが分かったので、次は家ほどの入道雲。\n……そして、空の雲は、ぜんぶパンケーキになりました。",
+  "image_prompts": [
+    "a small cloud on a kitchen counter",
+    "cloud evaporating in a hot pan",
+    "whisking egg whites into foam",
+    "pancake collapsing flat in a pan",
+    "pan with a lid on low heat, steam",
+    "fluffy pancake floating out of the window",
+    "(ending)"
+  ],
+  "tags": [
+    "料理",
+    "パンケーキ",
+    "架空の料理",
+    "3D",
+    "料理の科学"
+  ],
+  "visual": "3d",
+  "approved": true,
+  "voice": "tsukuyomi",
+  "notes": "料理チャンネルの型の試作（架空の材料を本物の技で）。雲は架空、ほかはスフレパンケーキの本物の手順と理屈（卵白の泡、弱火と蒸し焼き）。説明文に「雲は架空の材料」と書く。オチは雲を大きくしていき（ちぎった雲→家ほどの入道雲→空の雲ぜんぶ）、極端に大きなものにする（2026-11-28 ユーザー：オチが弱い）",
+  "history": [
+    {
+      "date": "2026-11-28",
+      "event": "story_approved",
+      "note": "検査に合格。物語CHECK なし（D-018）"
+    },
+    {
+      "date": "2026-11-28",
+      "event": "story_revised",
+      "note": "オチを直した（ユーザー：途中までは良いが、オチが弱い）"
+    },
+    {
+      "date": "2026-11-28",
+      "event": "video_approved",
+      "note": "一旦OK（雲を大きくしていき、空の雲がぜんぶパンケーキに）"
+    }
+  ],
+  "description": "※雲は架空の材料です。ほかの手順（卵白の泡立て・弱火と水とふたの蒸し焼き）は、本物のスフレパンケーキの作り方です。",
+  "pattern": "架空の材料を本物の技で・拡大の画・だんだん大きく",
+  "ending": "ちぎった雲 → 家ほどの入道雲 → 空の雲がぜんぶパンケーキになる",
+  "meta": {
+    "made": {
+      "created_at": "2026-11-28T20:42:28+09:00",
+      "duration": 42.17,
+      "voice": {
+        "voice": "tsukuyomi",
+        "engine": "coeiroink",
+        "style_id": 0,
+        "credit": "COEIROINK:つくよみちゃん",
+        "speed": 1.0,
+        "intonation_scale": 1.0
+      },
+      "visual": "3d",
+      "hook": "ただの雲→パンケーキ？",
+      "tags": [
+        "料理",
+        "パンケーキ",
+        "架空の料理",
+        "3D",
+        "料理の科学"
+      ],
+      "pattern": "架空の材料を本物の技で・拡大の画・だんだん大きく",
+      "ending": "ちぎった雲 → 家ほどの入道雲 → 空の雲がぜんぶパンケーキになる",
+      "cta": "なし",
+      "scene": {
+        "file": "scenes/20261128-003.js",
+        "sha1": "28ea36c7a0cc517fb6b70a9da3813186ac5c89ad"
+      },
+      "bgm": {
+        "key": "(既定)",
+        "file": "3_cafe_bossa.wav"
+      },
+      "lufs": -14.1,
+      "backfilled": "2026-11-28"
+    }
+  }
+}

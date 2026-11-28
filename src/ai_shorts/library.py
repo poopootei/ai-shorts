@@ -242,7 +242,7 @@ def _video_state(project: Project, story_id: str, three_d: bool = False) -> tupl
         if not scene.exists():
             return "動画づくり待ち", f"3D：all --id で声と字幕 → 舞台 scripts/blender/{story_id}.py を書く → render_3d → --adopt → qa"
         if not (root / "work" / story_id / "visual.json").exists():
-            return "動画づくり待ち", "3D：render_3d で書き出し（下見は --stills）→ --adopt → qa"
+            return "動画づくり待ち", "3D：舞台 scenes/{id}.js を render_three で書き出し（下見は --stills）→ --adopt → qa"
         return "動画づくり待ち", "3D：qa を実行する"
     return "動画づくり待ち", "背景を選んで all --id で作る"
 

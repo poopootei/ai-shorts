@@ -24,6 +24,7 @@ description: ai-shorts の朗読用ショートショート（250〜280字）を
    - `hook` は 15 字以内（画面では 8 字ずつ折り返す）。
    - `image_prompts` は段落の数だけ。`notes` に背景の検索語の候補（英語の短い語）を書く。
    - `"voice"` に雰囲気に合う声を `config.yaml` の `voices` から選ぶ（男性の語り手なら ofutonp とそのスタイル違い ofutonp_kanashimi / ofutonp_yorokobi、女性なら tsukuyomi・metan（四国めたん）・sora（九州そら、落ち着いた大人の声）。D-017・D-034。話ごとに散らす。ofutonp_aseri は聞き取りにくいので選ばない。sora は話すのが遅く 250 字で 58 秒を超えるので選ばない。D-034 追記）。
+   - `pattern`（型。例「最後の一文でひっくり返す」）と `ending`（オチを一言で）を書く。`cta`（高評価・登録の誘導）はまだ入れていないので空。QA が動画のメタデータ（`meta.made`）に写し、投稿後の数字と見比べる（D-040）。
    - `"bgm"` に雰囲気に合う曲を `config.yaml` の `bgm.tracks` から選ぶ（morning_study / rain_window / cafe_bossa / pixel_quest / quiet_pursuit。D-033）。書かなければ `bgm.path`。
    - `"approved": false`。
    - **映像を決める**（D-028）：3D に向く話なら `"visual": "3d"`、それ以外は書かない（静止画）。

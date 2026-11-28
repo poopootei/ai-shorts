@@ -84,8 +84,9 @@ def check(path: Path, project, readings: bool) -> int:
     else:
         if not body_min <= n <= body_max:
             (ng if n > body_max + 10 or n < body_min - 40 else warn).append(f"本文 {n} 字（目安 {body_min}〜{body_max}）")
-        if not 2 <= len(paras) <= 3:
-            ng.append(f"段落 {len(paras)} 個（2〜3）")
+        para_min, para_max = int(project.get("story.paragraphs_min", 2)), int(project.get("story.paragraphs_max", 3))
+        if not para_min <= len(paras) <= para_max:
+            ng.append(f"段落 {len(paras)} 個（{para_min}〜{para_max}）")
         if d.get("visual") != "3d" and len(d.get("image_prompts", [])) != len(paras):
             warn.append(f"image_prompts {len(d.get('image_prompts', []))} 個と段落 {len(paras)} 個の数が違う")
     if d.get("visual", "") not in VISUALS:

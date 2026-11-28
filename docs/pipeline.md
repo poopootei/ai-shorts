@@ -33,12 +33,12 @@ Claude Code セッション内で生成する（API は使わない）。書き�
 
 - `image_prompts` の数 = 段落の数（2〜3）。
 - `bgm`：BGM の曲。`config.yaml` の `bgm.tracks` のキー。書かなければ `bgm.path`（D-033）。
-- `visual`：映像の作り方。書かないか `"images"` なら静止画の背景（いつもの流れ）、`"3d"` なら 3D の舞台（`scripts/blender/{id}.py` を Blender で書き出す。D-028）。3D の物語では `image_prompts` は使わない。
+- `visual`：映像の作り方。書かないか `"images"` なら静止画の背景（いつもの流れ）、`"3d"` なら 3D の舞台（チャンネルの `scenes/{id}.js` を three.js で書き出す。D-028・D-037。D-037 より前の舞台は `scripts/blender/{id}.py`）。3D の物語では `image_prompts` は使わない。
 - 検査（`scripts/check_story.py`）に通したら `scripts/approve_story.py` で `approved: true` にし、`stories/approved/` に移す（物語CHECK はしない。D-018）。
 
 ## 1. 音声（tts）
 
-- 声は `config.yaml` の `voices` から、物語 JSON の `"voice"`（なければ `tts.default_voice`）で選ぶ。エンジンは COEIROINK（`/v1/estimate_prosody` → `/v1/synthesis`）か、VOICEVOX 互換の API（VOICEVOX：`audio_query` → `synthesis`。AivisSpeech も同じ API だが使わない。D-036）。どちらも `voices.py` で同じ形にそろえている。
+- 声は `config.yaml` の `voices` から、物語 JSON の `"voice"`（なければ `tts.default_voice`）で選ぶ。エンジンは COEIROINK（`/v1/estimate_prosody` → `/v1/synthesis`）か、VOICEVOX 互換の API（VOICEVOX：`audio_query` → `synthesis`。AivisSpeech も同じ API だが使わない。D-041）。どちらも `voices.py` で同じ形にそろえている。
 - 使った声とクレジットは `timing.json` の `voice` / `credit` に残し、render（画面の表記）と qa（説明文）はそこから読む。
 - 設定：`speaker_id`、`speed`（初期値 0.92）、`pause_between_sentences`（0.5秒）、`pre/post_silence`（各1.0秒）。
 - 文ごとに合成してつなぐと、文の間の無音を制御しやすい。

@@ -46,5 +46,40 @@
       "event": "posted",
       "platform": "youtube"
     }
-  ]
+  ],
+  "meta": {
+    "made": {
+      "created_at": "2026-11-25T21:03:42+09:00",
+      "duration": 47.28,
+      "voice": {
+        "voice": "ofutonp",
+        "engine": "coeiroink",
+        "style_id": 2,
+        "credit": "COEIROINK:おふとんP",
+        "speed": 1.0,
+        "intonation_scale": 1.0
+      },
+      "visual": "images",
+      "hook": "十年目の、初めての席",
+      "tags": [
+        "ショートショート",
+        "朗読",
+        "日常の不思議",
+        "ブラックユーモア"
+      ],
+      "pattern": "",
+      "ending": "",
+      "cta": "なし",
+      "images": {
+        "count": 3,
+        "source": "openverse"
+      },
+      "bgm": {
+        "key": "(既定)",
+        "file": "2_rain_window.wav"
+      },
+      "lufs": -14.1,
+      "backfilled": "2026-11-28"
+    }
+  }
 }
