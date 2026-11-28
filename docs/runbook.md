@@ -106,6 +106,15 @@ Claude Code で作業するときは、`.claude/skills/` のスキル（下の�
   - 表情：`c.expr(F(t), smile=1)`（blink / smile / open / surprise / angry / sad。0 で戻す）、`c.blinks(1, F(終わり))`、セリフの口パク `c.talk(F(t0), F(t1))`。
   - 人形を直す・足す：`scripts/blender/make_characters.py` の SPECS を直して書き出す → `scripts/blender/people_check.py --out <フォルダ>` で座る・立つ・歩く・表情を下見し、ひじ・ひざの向き（POLES の行）を確かめる。
 
+### 3-3c. three.js の舞台（試作。料理のチャンネル。D-036）
+- 準備（一度だけ）：three.js（npm の three、MIT）を `D:\prj\ai-shorts\tools\three` に置く（`build/` と `examples/jsm/`）。書き出しは入っている Chrome をヘッドレスで使う。`config.yaml` の `three.dir` と `three.browser` で指す。
+- 流れは 3-3b と同じで、舞台を `scripts/three/<id>.js` に JavaScript で書く（部品は `scripts/three/kit.js`）。舞台は `build()` で `{ scene, camera, update(t), render }` を返し、`update(t)` は時刻 t の姿をそのまま作る（前のコマに頼らない）。
+  - 下見：`.venv\Scripts\python scripts\render_three.py -c <ch> <id> --stills 1,10,20,30` → `work/<id>/three/still_*.png`（全解像度で数秒）
+  - 全編：`... render_three.py -c <ch> <id>` → `work/<id>/video_three.mp4`（33秒の動画で、描画 約40秒 + 合成 約15秒）
+  - 採用：`... render_three.py -c <ch> <id> --adopt` → `qa`
+- つまずいたところ：InstancedMesh（具・米粒）は最初のコマの置き場所で見える範囲が決まり、動かすと消える → `frustumCulled = false`。GTAOPass は MSAA の描画先と合わせると黒い四角が出る（使わない）。AgX のトーンマップは料理の色が薄くなる（Neutral にした）。
+- Blender で同じ舞台を作るときは、three.js と同じ座標を使い、ルートの空を X 軸で +90° 回してその子にする（`scripts/blender/20261128-001.py`）。カメラの向きは to_track_quat（Z が上とみなす）ではなく、Y を上にして自分で計算する。
+
 ### 3-4. 合成
 - `.venv\Scripts\python -m ai_shorts -c <ch> all --id <id>`（tts → subs → render → qa）
   - 一部だけやり直すとき：`subs` / `render` / `qa` を個別に。字幕や画像を変えただけなら tts は不要。

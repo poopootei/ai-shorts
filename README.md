@@ -8,6 +8,7 @@
 |---|---|---|---|
 | `shortshort` | [ショートショートの世界へ](https://www.youtube.com/@ショートショートの世界へ)（約1分の朗読ショートショート） | 運用中 | [channel.md](channels/shortshort/channel.md) |
 | `nihongo` | 物語で学ぶ日本語（海外の日本語学習者向け。1文のレッスン） | 試作中 | [channel.md](channels/nihongo/channel.md) |
+| `cooking` | 料理（作る過程を 3D で見せ、最後に完成） | 試作中 | [channel.md](channels/cooking/channel.md) |
 | `aozora` | 青空文庫の紹介（日本向け） | 休止 | – |
 
 コマンドとスクリプトには `-c <ch>`（`--channel <ch>`）を付けて、どのチャンネルの作業かを選ぶ。

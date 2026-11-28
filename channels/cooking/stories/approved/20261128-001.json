@@ -1,0 +1,31 @@
+{
+  "id": "20261128-001",
+  "title": "ふわとろオムライス",
+  "hook": "卵ふわとろオムライス",
+  "body": "玉ねぎと鶏肉を、小さく切ります。\nバターで炒めて、玉ねぎが透き通ったら、ご飯を入れます。\nケチャップをたっぷり。全体が赤く染まるまで、よく混ぜます。ケチャップライスは、いったんお皿へ。\nフライパンにバターを溶かして、溶き卵を一気に流し込みます。ふちが固まってきたら、大きく混ぜて半熟に。\nライスをのせて、卵でくるりと包みます。\nお皿に返して、ケチャップをかけたら、ふわとろオムライスの完成です。",
+  "image_prompts": [
+    "chopping onion and chicken on a cutting board",
+    "stir-frying onion and chicken with butter, adding rice",
+    "mixing rice with ketchup, moving it to a plate",
+    "pouring beaten eggs into a buttered pan, stirring to half-cooked",
+    "placing rice on the egg and wrapping it",
+    "omurice on a plate with a line of ketchup, finished"
+  ],
+  "tags": [
+    "料理",
+    "オムライス",
+    "レシピ",
+    "3D"
+  ],
+  "visual": "3d",
+  "approved": true,
+  "voice": "tsukuyomi",
+  "notes": "2026-11-28 承認（検査に合格。物語CHECK なし（D-018））。料理チャンネルの試作1本目。three.js と Blender で同じ工程を作り、見比べる（D-032）。1段落 = 1工程 = 1場面",
+  "history": [
+    {
+      "date": "2026-11-28",
+      "event": "story_approved",
+      "note": "検査に合格。物語CHECK なし（D-018）"
+    }
+  ]
+}
